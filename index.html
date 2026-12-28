@@ -1,0 +1,3455 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FIFA Universo Histórico (1904–2026+): Pirámide Mundial y Copas</title>
+<script>
+  // Manejador temprano anti-pantalla en blanco (antes de cargar el módulo principal)
+  window.onerror = function(msg, src, line) {
+    var el = document.getElementById('mainView');
+    if (el) el.innerHTML = '<div style="background:#3b0d14;border:1px solid #ef4444;color:#fff;padding:14px;border-radius:12px;margin:12px"><strong>⚠️ Error de ejecución:</strong> ' + String(msg) + ' (línea ' + line + ')<div style="margin-top:10px"><button onclick="location.reload()">🔄 Recargar UI</button></div></div>';
+    return false;
+  };
+  window.onunhandledrejection = function(ev) {
+    var el = document.getElementById('mainView');
+    if (el) el.innerHTML = '<div style="background:#3b0d14;border:1px solid #ef4444;color:#fff;padding:14px;border-radius:12px;margin:12px"><strong>⚠️ Error asíncrono:</strong> ' + String(ev.reason && ev.reason.message ? ev.reason.message : ev.reason) + '</div>';
+  };
+</script>
+<style>
+  :root {
+    --bg: #070b14;
+    --bg2: #0d1525;
+    --card: #111c32;
+    --card2: #16233d;
+    --border: #223252;
+    --text: #e6edf7;
+    --muted: #8ea1c2;
+    --accent: #10b981;
+    --accent2: #059669;
+    --gold: #f59e0b;
+    --blue: #3b82f6;
+    --red: #ef4444;
+    --purple: #a855f7;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: radial-gradient(circle at top, #101d38 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  button, input, select, textarea {
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text);
+  }
+  button {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--card2);
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-weight: 700;
+    transition: transform .08s ease, background .15s ease, border-color .15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  button:hover:not(:disabled) { background: #1e2f52; border-color: #365082; }
+  button:active:not(:disabled) { transform: scale(0.98); }
+  button:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn-primary { background: linear-gradient(135deg, #10b981, #059669); border-color: #10b981; color: #04130d; }
+  .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #34d399, #10b981); }
+  .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); border-color: #f59e0b; color: #1a1002; }
+  .btn-gold:hover:not(:disabled) { background: linear-gradient(135deg, #fbbf24, #f59e0b); }
+  .btn-blue { background: linear-gradient(135deg, #3b82f6, #2563eb); border-color: #3b82f6; color: #fff; }
+  .btn-red { background: linear-gradient(135deg, #ef4444, #dc2626); border-color: #ef4444; color: #fff; }
+  .btn-purple { background: linear-gradient(135deg, #a855f7, #7c3aed); border-color: #a855f7; color: #fff; }
+  .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 8px; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(7, 11, 20, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+  }
+  .topbar-inner {
+    max-width: 1320px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-logo {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, #10b981, #3b82f6);
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+    box-shadow: 0 4px 14px rgba(16,185,129,.3);
+    flex-shrink: 0;
+  }
+  .brand h1 { margin: 0; font-size: 15px; font-weight: 900; letter-spacing: .2px; }
+  .brand-sub { font-size: 11px; color: var(--muted); }
+  .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+  .cloud-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    background: rgba(16,185,129,.15); color: #6ee7b7; border: 1px solid rgba(16,185,129,.35);
+  }
+  .cloud-pill.saving { background: rgba(245,158,11,.18); color: #fcd34d; border-color: rgba(245,158,11,.45); }
+  .cloud-pill.offline { background: rgba(142,161,194,.15); color: #cbd5e1; border-color: rgba(142,161,194,.35); }
+
+  .tabs-wrap {
+    max-width: 1320px; margin: 10px auto 0; padding: 0 14px 4px;
+    display: flex; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; gap: 6px;
+    scrollbar-width: thin;
+  }
+  .tab-btn {
+    padding: 8px 12px; border-radius: 10px; font-size: 12px; white-space: nowrap; flex-shrink: 0;
+    background: var(--bg2); color: var(--muted); border: 1px solid var(--border);
+  }
+  .tab-btn.active {
+    background: var(--accent); color: #04130d; border-color: var(--accent); font-weight: 900;
+  }
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 900;
+    background: var(--gold); color: #1a1002;
+  }
+  .badge-red { background: var(--red); color: #fff; }
+  .badge-green { background: rgba(16,185,129,.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,.4); }
+  .badge-blue { background: rgba(59,130,246,.2); color: #93c5fd; border: 1px solid rgba(59,130,246,.4); }
+  .badge-gold { background: rgba(245,158,11,.2); color: #fcd34d; border: 1px solid rgba(245,158,11,.45); }
+
+  .main {
+    max-width: 1320px; margin: 12px auto 44px; padding: 0 14px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .panel {
+    background: rgba(17, 28, 50, 0.9);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.25);
+  }
+  .panel-gold { border-color: rgba(245,158,11,.55); background: linear-gradient(180deg, rgba(245,158,11,.09), rgba(17,28,50,.92)); }
+  .panel-red { border-color: rgba(239,68,68,.55); background: linear-gradient(180deg, rgba(239,68,68,.09), rgba(17,28,50,.92)); }
+  .panel-green { border-color: rgba(16,185,129,.55); background: linear-gradient(180deg, rgba(16,185,129,.09), rgba(17,28,50,.92)); }
+
+  .grid { display: grid; gap: 12px; }
+  .g2 { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+  .g3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .g4 { grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); }
+  .flex-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .flex-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+  .stat-card {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+  }
+  .stat-label { font-size: 11px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .stat-val { font-size: 18px; font-weight: 900; margin-top: 3px; }
+  .stat-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .table-wrap { width: 100%; overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 7px 9px; text-align: left; border-bottom: 1px solid rgba(34,50,82,.65); white-space: nowrap; }
+  th { background: var(--bg2); color: var(--muted); font-size: 11px; text-transform: uppercase; font-weight: 800; }
+  tr:hover td { background: rgba(255,255,255,.03); }
+  .row-promo td:first-child { border-left: 4px solid var(--accent); }
+  .row-playoff td:first-child { border-left: 4px solid var(--blue); }
+  .row-releg td:first-child { border-left: 4px solid var(--red); }
+  .row-champ td { background: rgba(245,158,11,.12); }
+
+  .match-card {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px 11px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .match-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .team-side { flex: 1; display: flex; align-items: center; gap: 6px; min-width: 0; font-weight: 700; }
+  .team-side.away { justify-content: flex-end; text-align: right; }
+  .team-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .score-box {
+    min-width: 60px; text-align: center; padding: 3px 8px; border-radius: 8px;
+    background: #0a101f; border: 1px solid var(--border); font-weight: 900; font-size: 13px;
+  }
+  .match-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--muted); }
+  .replay-child { margin-left: 14px; border-left: 3px solid var(--gold); padding-left: 10px; margin-top: 6px; }
+
+  .drum { display: flex; flex-wrap: wrap; gap: 6px; max-height: 240px; overflow-y: auto; padding: 4px; }
+  .ball {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px 4px 4px; border-radius: 999px;
+    background: linear-gradient(135deg, #1b2a4a, #0e172b);
+    border: 1px solid rgba(245,158,11,.45); font-size: 12px; font-weight: 700;
+  }
+  .ball-num {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--gold); color: #1a1002; font-size: 10px; font-weight: 900;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+
+  input[type="text"], input[type="number"], select, textarea {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 9px;
+    padding: 7px 10px; outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 60;
+    background: rgba(3, 6, 14, 0.82); backdrop-filter: blur(5px);
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 720px; max-height: 90vh; overflow-y: auto;
+    background: var(--card); border: 1px solid #354c7a; border-radius: 16px; padding: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.6);
+  }
+  .toast-wrap {
+    position: fixed; bottom: 16px; right: 16px; z-index: 80;
+    display: flex; flex-direction: column; gap: 8px; max-width: 340px;
+  }
+  .toast {
+    background: #10203a; border: 1px solid var(--accent); color: #fff;
+    padding: 10px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+    box-shadow: 0 10px 25px rgba(0,0,0,.45);
+  }
+  .toast.warn { border-color: var(--gold); }
+  .toast.err { border-color: var(--red); }
+
+  .log-list { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
+  .log-item { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; font-size: 12px; }
+  .muted { color: var(--muted); }
+  .text-gold { color: var(--gold); }
+  .text-green { color: #34d399; }
+  .text-red { color: #f87171; }
+  .text-blue { color: #60a5fa; }
+  .scroll-y { max-height: 380px; overflow-y: auto; }
+
+  @media (max-width: 640px) {
+    .brand h1 { font-size: 13.5px; }
+    .score-box { min-width: 50px; font-size: 12px; }
+    button { padding: 7px 10px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo">🌍</div>
+      <div>
+        <h1>FIFA Universo Histórico <span id="hdrYear" class="text-gold">1904</span></h1>
+        <div id="hdrSub" class="brand-sub">Pirámide Mundial y Copas · Motor Elo Híbrido</div>
+      </div>
+    </div>
+    <div class="top-actions" id="topActions"></div>
+  </div>
+</div>
+
+<div class="tabs-wrap" id="tabsBar"></div>
+<div class="main" id="mainView"></div>
+
+<!-- Live / Match Detail Modal -->
+<div class="modal-backdrop" id="liveModal">
+  <div class="modal-box" id="liveModalBody"></div>
+</div>
+
+<!-- Confirm Modal (sin alert/confirm nativos) -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal-box" style="max-width:420px" id="confirmModalBody"></div>
+</div>
+
+<input type="file" id="jsonFileInput" accept=".json" style="display:none" />
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+// =========================================================================
+// 1. UTILIDADES BASE Y CALENDARIO REAL (YYYY-MM-DD)
+// =========================================================================
+const $ = id => document.getElementById(id);
+const $$ = sel => Array.from(document.querySelectorAll(sel));
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const rand = (a, b) => a + Math.random() * (b - a);
+const randInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function randNormal() {
+  let u = 0, v = 0;
+  while (u === 0) u = Math.random();
+  while (v === 0) v = Math.random();
+  return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+}
+function poisson(lambda) {
+  const L = Math.exp(-Math.max(0.05, lambda));
+  let k = 0, p = 1;
+  do { k++; p *= Math.random(); } while (p > L && k < 15);
+  return k - 1;
+}
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const DAYS_ES = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+const MONTHS_ES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+function parseYmd(iso) {
+  const [y, m, d] = String(iso || '1904-06-01').split('-').map(Number);
+  return new Date(Date.UTC(y || 1904, (m || 1) - 1, d || 1));
+}
+function ymd(dt) {
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+}
+function addDays(iso, days) {
+  const dt = parseYmd(iso);
+  dt.setUTCDate(dt.getUTCDate() + days);
+  return ymd(dt);
+}
+function diffDays(a, b) {
+  return Math.round((parseYmd(a) - parseYmd(b)) / 86400000);
+}
+function getDow(iso) { return parseYmd(iso).getUTCDay(); }
+function isMidweek(iso) { const d = getDow(iso); return d >= 2 && d <= 4; }
+function fmtDate(iso) {
+  if (!iso) return '—';
+  const dt = parseYmd(iso);
+  return `${DAYS_ES[dt.getUTCDay()]} ${String(dt.getUTCDate()).padStart(2, '0')} ${MONTHS_ES[dt.getUTCMonth()]} ${dt.getUTCFullYear()}`;
+}
+function fmtDateShort(iso) {
+  if (!iso) return '—';
+  const dt = parseYmd(iso);
+  return `${String(dt.getUTCDate()).padStart(2, '0')} ${MONTHS_ES[dt.getUTCMonth()]}`;
+}
+function firstDowInMonth(year, month1, dow) {
+  let iso = `${year}-${String(month1).padStart(2, '0')}-01`;
+  for (let i = 0; i < 7 && getDow(iso) !== dow; i++) iso = addDays(iso, 1);
+  return iso;
+}
+function lastDowInMonth(year, month1, dow) {
+  let iso = ymd(new Date(Date.UTC(year, month1, 0)));
+  for (let i = 0; i < 7 && getDow(iso) !== dow; i++) iso = addDays(iso, -1);
+  return iso;
+}
+function nextDowFrom(iso, dow) {
+  let cur = iso;
+  for (let i = 0; i < 7 && getDow(cur) !== dow; i++) cur = addDays(cur, 1);
+  return cur;
+}
+function getSeasonMilestones(year) {
+  const leagueStart = firstDowInMonth(year, 2, 6); // Primer sábado de febrero
+  const leagueEnd = addDays(firstDowInMonth(year, 11, 6), 7); // Segundo sábado de noviembre
+  const leagueCupFinal = lastDowInMonth(year, 8, 6); // Último sábado de agosto
+  const fifaCupFinal = addDays(leagueEnd, 7); // Exactamente +7 días tras cierre D1
+  const d1TiebreakerDate = addDays(leagueEnd, 4); // Miércoles tras cierre D1
+  return { leagueStart, leagueEnd, leagueCupFinal, fifaCupFinal, d1TiebreakerDate };
+}
+function buildLeagueDates(year, numRounds) {
+  const ms = getSeasonMilestones(year);
+  const sats = [];
+  for (let cur = ms.leagueStart, g = 0; cur <= ms.leagueEnd && g < 60; cur = addDays(cur, 7), g++) sats.push(cur);
+  if (numRounds <= sats.length) {
+    if (numRounds <= 1) return [ms.leagueStart];
+    const out = [];
+    for (let i = 0; i < numRounds; i++) {
+      out.push(sats[Math.round(i * (sats.length - 1) / (numRounds - 1))]);
+    }
+    return out;
+  }
+  const extra = numRounds - sats.length;
+  const weds = [];
+  const mar = firstDowInMonth(year, 3, 3);
+  const oct = lastDowInMonth(year, 10, 3);
+  for (let cur = mar, g = 0; cur <= oct && g < 50; cur = addDays(cur, 7), g++) weds.push(cur);
+  const picked = [];
+  for (let i = 0; i < extra; i++) {
+    picked.push(weds[clamp(Math.floor((i + 0.5) * weds.length / extra), 0, weds.length - 1)]);
+  }
+  return [...sats, ...picked].sort();
+}
+function getCupRoundDate(year, isLC, roundIdx, roundName) {
+  const ms = getSeasonMilestones(year);
+  if (year < 1920) {
+    if (roundName === 'Final') return ms.fifaCupFinal;
+    return addDays(firstDowInMonth(year, 5, 6), roundIdx * 28);
+  }
+  if (isLC) {
+    if (roundName === 'Final') return ms.leagueCupFinal;
+    if (roundName.includes('Vuelta')) return addDays(ms.leagueCupFinal, -10);
+    if (roundName.includes('Semifinales')) return addDays(ms.leagueCupFinal, -17);
+    if (roundName === 'Cuartos de Final') return addDays(ms.leagueCupFinal, -38);
+    if (roundName === 'Octavos de Final') return addDays(ms.leagueCupFinal, -66);
+    if (roundName === '16vos de Final') return addDays(ms.leagueCupFinal, -94);
+    if (roundName === 'Ronda 2') return addDays(ms.leagueCupFinal, -122);
+    return nextDowFrom(`${year}-02-18`, 3);
+  }
+  if (roundName === 'Final') return ms.fifaCupFinal;
+  if (roundName === 'Semifinales') return addDays(ms.leagueEnd, -17);
+  if (roundName === 'Cuartos de Final') return addDays(ms.leagueEnd, -45);
+  if (roundName === 'Octavos de Final') return addDays(ms.leagueEnd, -80);
+  if (roundName === '16vos de Final') return addDays(ms.leagueEnd, -115);
+  if (roundName === '32vos de Final') return addDays(ms.leagueEnd, -150);
+  return addDays(nextDowFrom(`${year}-02-24`, 3), roundIdx * 28);
+}
+
+// =========================================================================
+// 2. BASE DE DATOS HISTÓRICA COMPLETA (211 FIFA + DESAPARECIDAS + NO FIFA A/B/C)
+// =========================================================================
+const TEAMS_CSV = `
+FRA|Francia|🇫🇷|UEFA|1904|0|1780|F|
+BEL|Bélgica|🇧🇪|UEFA|1904|0|1720|F|
+DEN|Dinamarca|🇩🇰|UEFA|1904|0|1710|F|
+NED|Países Bajos|🇳🇱|UEFA|1904|0|1770|F|
+SWE|Suecia|🇸🇪|UEFA|1904|0|1710|F|
+SUI|Suiza|🇨🇭|UEFA|1904|0|1690|F|
+ESP|España|🇪🇸|UEFA|1904|0|1790|F|
+GER|Alemania|🇩🇪|UEFA|1904|0|1830|F|
+ENG|Inglaterra|🏴󠁧󠁢󠁥󠁮󠁧󠁿|UEFA|1905|0|1820|F|
+AUT|Austria|🇦🇹|UEFA|1905|0|1740|F|
+ITA|Italia|🇮🇹|UEFA|1905|0|1810|F|
+HUN|Hungría|🇭🇺|UEFA|1907|0|1750|F|
+NOR|Noruega|🇳🇴|UEFA|1908|0|1630|F|
+FIN|Finlandia|🇫🇮|UEFA|1908|0|1540|F|
+RSA|Sudáfrica|🇿🇦|CAF|1909|0|1580|F|
+SCO|Escocia|🏴󠁧󠁢󠁳󠁣󠁴󠁿|UEFA|1910|0|1720|F|
+WAL|Gales|🏴󠁧󠁢󠁷󠁬󠁳󠁿|UEFA|1910|0|1660|F|
+LUX|Luxemburgo|🇱🇺|UEFA|1910|0|1410|F|
+ARG|Argentina|🇦🇷|CONMEBOL|1912|0|1835|F|
+CHI|Chile|🇨🇱|CONMEBOL|1912|0|1690|F|
+USA|Estados Unidos|🇺🇸|CONCACAF|1913|0|1660|F|
+CAN|Canadá|🇨🇦|CONCACAF|1913|0|1580|F|
+POR|Portugal|🇵🇹|UEFA|1923|0|1760|F|
+URU|Uruguay|🇺🇾|CONMEBOL|1923|0|1815|F|
+BRA|Brasil|🇧🇷|CONMEBOL|1923|0|1850|F|
+POL|Polonia|🇵🇱|UEFA|1923|0|1700|F|
+ROU|Rumania|🇷🇴|UEFA|1923|0|1670|F|
+IRL|Irlanda|🇮🇪|UEFA|1923|0|1640|F|
+EGY|Egipto|🇪🇬|CAF|1923|0|1640|F|
+TUR|Turquía|🇹🇷|UEFA|1923|0|1670|F|
+BUL|Bulgaria|🇧🇬|UEFA|1924|0|1640|F|
+PER|Perú|🇵🇪|CONMEBOL|1924|0|1665|F|
+PAR|Paraguay|🇵🇾|CONMEBOL|1925|0|1675|F|
+BOL|Bolivia|🇧🇴|CONMEBOL|1926|0|1540|F|
+ECU|Ecuador|🇪🇨|CONMEBOL|1926|0|1620|F|
+GRE|Grecia|🇬🇷|UEFA|1927|0|1650|F|
+CRC|Costa Rica|🇨🇷|CONCACAF|1927|0|1610|F|
+NZL|Nueva Zelanda|🇳🇿|OFC|1948|0|1520|F|
+MEX|México|🇲🇽|CONCACAF|1929|0|1720|F|
+JPN|Japón|🇯🇵|AFC|1929|0|1690|F|
+PHI|Filipinas|🇵🇭|AFC|1930|0|1380|F|
+CHN|China|🇨🇳|AFC|1931|0|1540|F|
+CUB|Cuba|🇨🇺|CONCACAF|1932|0|1440|F|
+HAI|Haití|🇭🇹|CONCACAF|1934|0|1470|F|
+COL|Colombia|🇨🇴|CONMEBOL|1936|0|1710|F|
+SLV|El Salvador|🇸🇻|CONCACAF|1938|0|1500|F|
+ALB|Albania|🇦🇱|UEFA|1932|0|1530|F|
+EST|Estonia|🇪🇪|UEFA|1923|0|1470|F|
+LVA|Letonia|🇱🇻|UEFA|1923|0|1480|F|
+LTU|Lituania|🇱🇹|UEFA|1923|0|1480|F|
+THA|Tailandia|🇹🇭|AFC|1925|0|1470|F|
+ISR|Israel|🇮🇱|UEFA|1929|0|1580|F|
+LBN|Líbano|🇱🇧|AFC|1936|0|1430|F|
+SYR|Siria|🇸🇾|AFC|1937|0|1470|F|
+PAN|Panamá|🇵🇦|CONCACAF|1938|0|1540|F|
+GUA|Guatemala|🇬🇹|CONCACAF|1946|0|1500|F|
+ISL|Islandia|🇮🇸|UEFA|1947|0|1590|F|
+IND|India|🇮🇳|AFC|1948|0|1440|F|
+IRN|Irán|🇮🇷|AFC|1948|0|1660|F|
+KOR|Corea del Sur|🇰🇷|AFC|1948|0|1680|F|
+PAK|Pakistán|🇵🇰|AFC|1948|0|1280|F|
+SDN|Sudán|🇸🇩|CAF|1948|0|1460|F|
+MYA|Myanmar|🇲🇲|AFC|1948|0|1390|F|
+AFG|Afganistán|🇦🇫|AFC|1948|0|1330|F|
+CYP|Chipre|🇨🇾|UEFA|1948|0|1450|F|
+IRQ|Irak|🇮🇶|AFC|1950|0|1570|F|
+NCA|Nicaragua|🇳🇮|CONCACAF|1950|0|1390|F|
+HON|Honduras|🇭🇳|CONCACAF|1951|0|1560|F|
+IDN|Indonesia|🇮🇩|AFC|1952|0|1470|F|
+SRI|Sri Lanka|🇱🇰|AFC|1952|0|1260|F|
+VEN|Venezuela|🇻🇪|CONMEBOL|1952|0|1570|F|
+ETH|Etiopía|🇪🇹|CAF|1952|0|1430|F|
+SGP|Singapur|🇸🇬|AFC|1952|0|1400|F|
+TPE|China Taipéi|🇹🇼|AFC|1954|0|1360|F|
+HKG|Hong Kong|🇭🇰|AFC|1954|0|1410|F|
+JOR|Jordania|🇯🇴|AFC|1956|0|1520|F|
+KSA|Arabia Saudita|🇸🇦|AFC|1956|0|1610|F|
+CAM|Camboya|🇰🇭|AFC|1954|0|1310|F|
+LAO|Laos|🇱🇦|AFC|1952|0|1280|F|
+GHA|Ghana|🇬🇭|CAF|1958|0|1640|F|
+DOM|Rep. Dominicana|🇩🇴|CONCACAF|1958|0|1370|F|
+PRK|Corea del Norte|🇰🇵|AFC|1958|0|1540|F|
+MLT|Malta|🇲🇹|UEFA|1959|0|1370|F|
+MAR|Marruecos|🇲🇦|CAF|1960|0|1675|F|
+TUN|Túnez|🇹🇳|CAF|1960|0|1630|F|
+NGA|Nigeria|🇳🇬|CAF|1960|0|1670|F|
+UGA|Uganda|🇺🇬|CAF|1960|0|1490|F|
+KEN|Kenia|🇰🇪|CAF|1960|0|1470|F|
+SLE|Sierra Leona|🇸🇱|CAF|1960|0|1410|F|
+SOM|Somalia|🇸🇴|CAF|1962|0|1240|F|
+CMR|Camerún|🇨🇲|CAF|1962|0|1660|F|
+CIV|Costa de Marfil|🇨🇮|CAF|1964|0|1660|F|
+ALG|Argelia|🇩🇿|CAF|1964|0|1650|F|
+SEN|Senegal|🇸🇳|CAF|1964|0|1665|F|
+MLI|Malí|🇲🇱|CAF|1964|0|1560|F|
+GUI|Guinea|🇬🇳|CAF|1962|0|1540|F|
+BFA|Burkina Faso|🇧🇫|CAF|1964|0|1530|F|
+BEN|Benín|🇧🇯|CAF|1964|0|1440|F|
+TOG|Togo|🇹🇬|CAF|1964|0|1470|F|
+LBR|Liberia|🇱🇷|CAF|1964|0|1410|F|
+CGO|Congo|🇨🇬|CAF|1964|0|1480|F|
+COD|RD Congo|🇨🇩|CAF|1964|0|1570|F|
+CTA|Rep. Centroafricana|🇨🇫|CAF|1964|0|1380|F|
+CHA|Chad|🇹🇩|CAF|1964|0|1340|F|
+GAB|Gabón|🇬🇦|CAF|1966|0|1510|F|
+LBY|Libia|🇱🇾|CAF|1964|0|1480|F|
+MAD|Madagascar|🇲🇬|CAF|1964|0|1440|F|
+MRI|Mauricio|🇲🇺|CAF|1964|0|1330|F|
+ZAM|Zambia|🇿🇲|CAF|1964|0|1560|F|
+TAN|Tanzania|🇹🇿|CAF|1964|0|1440|F|
+ZIM|Zimbabue|🇿🇼|CAF|1965|0|1490|F|
+NIG|Níger|🇳🇪|CAF|1967|0|1400|F|
+MWI|Malaui|🇲🇼|CAF|1968|0|1430|F|
+GAM|Gambia|🇬🇲|CAF|1968|0|1420|F|
+LES|Lesoto|🇱🇸|CAF|1964|0|1340|F|
+AUS|Australia|🇦🇺|AFC|1963|0|1670|F|
+MAS|Malasia|🇲🇾|AFC|1963|0|1460|F|
+JAM|Jamaica|🇯🇲|CONCACAF|1962|0|1560|F|
+TRI|Trinidad y Tobago|🇹🇹|CONCACAF|1964|0|1510|F|
+BER|Bermudas|🇧🇲|CONCACAF|1962|0|1370|F|
+PUR|Puerto Rico|🇵🇷|CONCACAF|1960|0|1340|F|
+SUR|Surinam|🇸🇷|CONCACAF|1929|0|1450|F|
+FIJ|Fiyi|🇫🇯|OFC|1964|0|1350|F|
+PNG|Papúa Nueva Guinea|🇵🇬|OFC|1966|0|1320|F|
+KUW|Kuwait|🇰🇼|AFC|1964|0|1520|F|
+BHR|Baréin|🇧🇭|AFC|1968|0|1520|F|
+BRB|Barbados|🇧🇧|CONCACAF|1968|0|1360|F|
+BAH|Bahamas|🇧🇸|CONCACAF|1968|0|1250|F|
+GUY|Guyana|🇬🇾|CONCACAF|1970|0|1370|F|
+MTN|Mauritania|🇲🇷|CAF|1970|0|1430|F|
+NEP|Nepal|🇳🇵|AFC|1972|0|1310|F|
+BRU|Brunéi|🇧🇳|AFC|1972|0|1240|F|
+QAT|Catar|🇶🇦|AFC|1972|0|1570|F|
+UAE|Emiratos Árabes|🇦🇪|AFC|1974|0|1560|F|
+BAN|Bangladés|🇧🇩|AFC|1976|0|1290|F|
+VIE|Vietnam|🇻🇳|AFC|1976|0|1480|F|
+LIE|Liechtenstein|🇱🇮|UEFA|1974|0|1310|F|
+ATG|Antigua y Barbuda|🇦🇬|CONCACAF|1972|0|1360|F|
+GRN|Granada|🇬🇩|CONCACAF|1978|0|1360|F|
+SWZ|Esuatini|🇸🇿|CAF|1978|0|1350|F|
+BOT|Botsuana|🇧🇼|CAF|1978|0|1410|F|
+OMA|Omán|🇴🇲|AFC|1980|0|1530|F|
+ANG|Angola|🇦🇴|CAF|1980|0|1520|F|
+MOZ|Mozambique|🇲🇿|CAF|1980|0|1460|F|
+MAC|Macao|🇲🇴|AFC|1978|0|1230|F|
+YEM|Yemen|🇾🇪|AFC|1990|0|1380|F|
+BDI|Burundi|🇧🇮|CAF|1972|0|1400|F|
+RWA|Ruanda|🇷🇼|CAF|1978|0|1420|F|
+CPV|Cabo Verde|🇨🇻|CAF|1986|0|1520|F|
+EQG|Guinea Ecuatorial|🇬🇶|CAF|1986|0|1460|F|
+GNB|Guinea-Bisáu|🇬🇼|CAF|1986|0|1430|F|
+STP|Santo Tomé y Príncipe|🇸🇹|CAF|1986|0|1260|F|
+SEY|Seychelles|🇸🇨|CAF|1986|0|1250|F|
+BLZ|Belice|🇧🇿|CONCACAF|1986|0|1330|F|
+MDV|Maldivas|🇲🇻|AFC|1986|0|1330|F|
+SMR|San Marino|🇸🇲|UEFA|1988|0|1190|F|
+FRO|Islas Feroe|🇫🇴|UEFA|1988|0|1380|F|
+ARU|Aruba|🇦🇼|CONCACAF|1988|0|1280|F|
+LCA|Santa Lucía|🇱🇨|CONCACAF|1988|0|1330|F|
+VIN|San Vicente y Granadinas|🇻🇨|CONCACAF|1988|0|1340|F|
+SOL|Islas Salomón|🇸🇧|OFC|1988|0|1360|F|
+VAN|Vanuatu|🇻🇺|OFC|1988|0|1330|F|
+SAM|Samoa|🇼🇸|OFC|1986|0|1220|F|
+TAH|Tahití|🇵🇫|OFC|1990|0|1360|F|
+NAM|Namibia|🇳🇦|CAF|1992|0|1440|F|
+RUS|Rusia|🇷🇺|UEFA|1993|0|1710|F|
+UKR|Ucrania|🇺🇦|UEFA|1992|0|1690|F|
+BLR|Bielorrusia|🇧🇾|UEFA|1992|0|1530|F|
+GEO|Georgia|🇬🇪|UEFA|1992|0|1550|F|
+ARM|Armenia|🇦🇲|UEFA|1992|0|1510|F|
+AZE|Azerbaiyán|🇦🇿|UEFA|1994|0|1470|F|
+MDA|Moldavia|🇲🇩|UEFA|1994|0|1430|F|
+KAZ|Kazajistán|🇰🇿|UEFA|1994|0|1470|F|
+UZB|Uzbekistán|🇺🇿|AFC|1994|0|1580|F|
+KGZ|Kirguistán|🇰🇬|AFC|1994|0|1460|F|
+TJK|Tayikistán|🇹🇯|AFC|1994|0|1450|F|
+TKM|Turkmenistán|🇹🇲|AFC|1994|0|1430|F|
+CRO|Croacia|🇭🇷|UEFA|1992|0|1750|F|
+SVN|Eslovenia|🇸🇮|UEFA|1992|0|1620|F|
+MKD|Macedonia del Norte|🇲🇰|UEFA|1994|0|1550|F|
+BIH|Bosnia y Herzegovina|🇧🇦|UEFA|1996|0|1600|F|
+CZE|República Checa|🇨🇿|UEFA|1994|0|1710|F|
+SVK|Eslovaquia|🇸🇰|UEFA|1994|0|1640|F|
+SRB|Serbia|🇷🇸|UEFA|2006|0|1690|F|
+MNE|Montenegro|🇲🇪|UEFA|2007|0|1560|F|
+AND|Andorra|🇦🇩|UEFA|1996|0|1280|F|
+CAY|Islas Caimán|🇰🇾|CONCACAF|1992|0|1250|F|
+SKN|San Cristóbal y Nieves|🇰🇳|CONCACAF|1992|0|1360|F|
+DMA|Dominica|🇩🇲|CONCACAF|1994|0|1290|F|
+DJI|Yibuti|🇩🇯|CAF|1994|0|1230|F|
+TON|Tonga|🇹🇴|OFC|1994|0|1200|F|
+COK|Islas Cook|🇨🇰|OFC|1994|0|1210|F|
+AIA|Anguila|🇦🇮|CONCACAF|1996|0|1170|F|
+VGB|Islas Vírgenes Brit.|🇻🇬|CONCACAF|1996|0|1200|F|
+MSR|Montserrat|🇲🇸|CONCACAF|1996|0|1260|F|
+GUM|Guam|🇬🇺|AFC|1996|0|1220|F|
+ERI|Eritrea|🇪🇷|CAF|1998|0|1270|F|
+PLE|Palestina|🇵🇸|AFC|1998|0|1470|F|
+ASA|Samoa Americana|🇦🇸|OFC|1998|0|1160|F|
+TCA|Islas Turcas y Caicos|🇹🇨|CONCACAF|1998|0|1190|F|
+VIR|Islas Vírgenes EE.UU.|🇻🇮|CONCACAF|1998|0|1180|F|
+BHU|Bután|🇧🇹|AFC|2000|0|1220|F|
+MNG|Mongolia|🇲🇳|AFC|1998|0|1250|F|
+NCL|Nueva Caledonia|🇳🇨|OFC|2004|0|1380|F|
+COM|Comoras|🇰🇲|CAF|2005|0|1430|F|
+TLS|Timor Oriental|🇹🇱|AFC|2005|0|1220|F|
+CUW|Curazao|🇨🇼|CONCACAF|2011|0|1470|F|
+SSD|Sudán del Sur|🇸🇸|CAF|2012|0|1310|F|
+GIB|Gibraltar|🇬🇮|UEFA|2016|0|1270|F|
+KOS|Kosovo|🇽🇰|UEFA|2016|0|1520|F|
+NIR|Irlanda del Norte|🇬🇧|UEFA|1954|0|1610|F|
+BOH|Bohemia|🏴|UEFA|1906|1908|1640|D|
+IFA|Irlanda Unificada (IFA)|☘️|UEFA|1911|1953|1620|D|NIR
+TCH|Checoslovaquia|🇨🇿|UEFA|1920|1993|1740|D|CZE
+YUG|Yugoslavia|🇷🇸|UEFA|1921|1992|1745|D|SCG
+SCG|Serbia y Montenegro|🇷🇸|UEFA|1992|2006|1695|D|SRB
+URS|Unión Soviética (URSS)|☭|UEFA|1946|1991|1765|D|CIS
+CIS|CEI|🏳️|UEFA|1992|1992|1730|D|RUS
+ANT|Antillas Neerlandesas|🇳🇱|CONCACAF|1932|2011|1440|D|CUW
+SAA|Sarre (Saarland)|🇩🇪|UEFA|1950|1956|1560|D|
+GDR|Alemania Democrática (RDA)|🇩🇪|UEFA|1952|1990|1715|D|
+MAL|Federación Malaya|🇲🇾|AFC|1956|1963|1450|D|MAS
+UAR|Rep. Árabe Unida|🇪🇬|CAF|1958|1961|1645|D|EGY
+TAN64|Tanganica|🇹🇿|CAF|1964|1964|1410|D|TAN
+VSO|Vietnam del Sur|🇻🇳|AFC|1964|1975|1450|D|
+YMS|Yemen del Sur|🇾🇪|AFC|1967|1990|1360|D|
+YMN|Yemen del Norte|🇾🇪|AFC|1980|1990|1370|D|
+MCO|Mónaco|🇲🇨|UEFA|1950|0|1240|A|
+VAT|Ciudad del Vaticano|🇻🇦|UEFA|1994|0|1150|A|
+KIR|Kiribati|🇰🇮|OFC|1979|0|1170|A|
+TUV|Tuvalu|🇹🇻|OFC|1979|0|1210|A|
+FSM|Micronesia|🇫🇲|OFC|1999|0|1140|A|
+MHL|Islas Marshall|🇲🇭|OFC|2020|0|1140|A|
+NRU|Nauru|🇳🇷|OFC|1994|0|1150|A|
+PLW|Palaos|🇵🇼|OFC|1998|0|1160|A|
+MTQ|Martinica|🇲🇶|CONCACAF|1953|0|1450|B|
+GLP|Guadalupe|🇬🇵|CONCACAF|1958|0|1440|B|
+GUF|Guayana Francesa|🇬🇫|CONCACAF|1962|0|1410|B|
+SMN|San Martín|🇲🇫|CONCACAF|1986|0|1260|B|
+SXM|Sint Maarten|🇸🇽|CONCACAF|1986|0|1270|B|
+BON|Bonaire|🇧🇶|CONCACAF|2013|0|1280|B|
+NMI|Islas Marianas del Norte|🇲🇵|AFC|2005|0|1170|B|
+ZAN|Zanzíbar|🇹🇿|CAF|1947|0|1380|B|
+REU|Reunión|🇷🇪|CAF|1947|0|1360|B|
+GRL|Groenlandia|🇬🇱|UEFA|1971|0|1270|C|
+NIU|Niue|🇳🇺|OFC|1983|0|1160|C|
+TIB|Tíbet|🏔️|AFC|2001|0|1180|C|
+NCY|Chipre del Norte|🇨🇾|UEFA|1962|0|1340|C|
+SML|Somalilandia|🇸🇴|CAF|2014|0|1220|C|
+ESH|Sáhara Occidental|🇪🇭|CAF|1988|0|1230|C|
+ABK|Abjasia|🏳️|UEFA|2012|0|1310|C|
+VNO|Vietnam del Norte|🇻🇳|AFC|1956|1975|1420|C|
+MCH|Manchukuo|🏳️|AFC|1939|1942|1350|C|
+`.trim();
+
+const RENAMES = {
+  GER: [[1990,'Alemania Occidental (RFA)']],
+  IDN: [[1949,'Indias Orientales Neerlandesas']],
+  ISR: [[1948,'Mandato de Palestina']],
+  COD: [[1971,'Congo-Kinshasa'],[1997,'Zaire']],
+  ZIM: [[1980,'Rhodesia']],
+  BFA: [[1984,'Alto Volta']],
+  GHA: [[1957,'Costa de Oro']],
+  SRI: [[1972,'Ceilán']],
+  MYA: [[1989,'Birmania']],
+  BEN: [[1975,'Dahomey']],
+  SWZ: [[2018,'Suazilandia']],
+  MKD: [[2019,'ARI Macedonia']],
+  IRN: [[1935,'Persia']],
+  THA: [[1939,'Siam']],
+  CAM: [[1975,'República Jemer']],
+  ETH: [[1936,'Abisinia']]
+};
+
+const HIST_ABSENCES = [
+  ['GER',1946,1950,'S','Suspensión FIFA de posguerra'],
+  ['JPN',1946,1950,'S','Suspensión FIFA de posguerra'],
+  ['RSA',1961,1991,'S','Suspensión FIFA por Apartheid'],
+  ['MEX',1989,1990,'S','Suspensión FIFA (Caso Cachirules)'],
+  ['CHI',1990,1993,'S','Suspensión FIFA (Maracanazo 1989)'],
+  ['YUG',1992,1992,'S','Sanciones ONU / Balcanes'],
+  ['SCG',1993,1994,'S','Sanciones ONU / Balcanes'],
+  ['MYA',2002,2005,'S','Suspensión FIFA reglamentaria'],
+  ['IRQ',2008,2009,'S','Intervención gubernamental'],
+  ['BRU',2009,2011,'S','Intervención gubernamental'],
+  ['IDN',2015,2016,'S','Intervención gubernamental'],
+  ['KUW',2015,2017,'S','Intervención gubernamental'],
+  ['GUA',2016,2018,'S','Crisis federativa FIFA'],
+  ['PAK',2017,2018,'S','Intervención de terceros'],
+  ['PAK',2021,2022,'S','Intervención de terceros'],
+  ['CHA',2021,2021,'S','Intervención gubernamental'],
+  ['KEN',2022,2023,'S','Intervención gubernamental'],
+  ['ZIM',2022,2023,'S','Intervención gubernamental'],
+  ['CGO',2025,2025,'S','Intervención de terceros'],
+  ['RUS',2022,0,'S','Suspensión FIFA indefinida (desde 2022)'],
+  ['NEP',2026,0,'S','Suspensión FIFA por crisis federativa (desde 2026)'],
+  ['ENG',1920,1924,'W','Ruptura voluntaria de Naciones Británicas'],
+  ['SCO',1920,1924,'W','Ruptura voluntaria de Naciones Británicas'],
+  ['WAL',1920,1924,'W','Ruptura voluntaria de Naciones Británicas'],
+  ['IFA',1920,1924,'W','Ruptura voluntaria de Naciones Británicas'],
+  ['ENG',1928,1946,'W','Retiro voluntario de FIFA (amateurismo)'],
+  ['SCO',1928,1946,'W','Retiro voluntario de FIFA (amateurismo)'],
+  ['WAL',1928,1946,'W','Retiro voluntario de FIFA (amateurismo)'],
+  ['IFA',1928,1946,'W','Retiro voluntario de FIFA (amateurismo)'],
+  ['URU',1934,1934,'W','Boicot voluntario a Italia 1934'],
+  ['URU',1938,1938,'W','Boicot voluntario a Francia 1938'],
+  ['ARG',1938,1938,'W','Boicot voluntario a Francia 1938'],
+  ['ARG',1950,1954,'W','Retiro voluntario de competencias FIFA'],
+  ['CHN',1958,1979,'W','Retiro voluntario de la FIFA'],
+  ['TUR',1958,1958,'W','Retiro voluntario de eliminatorias 1958'],
+  ['EGY',1958,1958,'W','Retiro voluntario de eliminatorias 1958'],
+  ['SDN',1958,1958,'W','Retiro voluntario de eliminatorias 1958'],
+  ['IDN',1958,1958,'W','Retiro voluntario de eliminatorias 1958'],
+  ['URS',1974,1974,'W','Retiro voluntario (repechaje 1973–74)'],
+  ['PRK',2021,2022,'W','Retiro voluntario (pandemia)'],
+  ['ERI',2024,2026,'W','Retiro voluntario de eliminatorias 2026']
+];
+
+const HIST_GOLDEN = [
+  ['URU',1924,1930,105,'Uruguay Olímpico'],
+  ['AUT',1931,1934,125,'Wunderteam de Austria'],
+  ['ITA',1934,1938,115,'Italia Bicampeona'],
+  ['TCH',1934,1938,85,'Checoslovaquia Clásica'],
+  ['HUN',1950,1956,145,'Equipo de Oro (Puskás)'],
+  ['SWE',1948,1958,95,'Suecia Dorada'],
+  ['BRA',1958,1970,140,'Brasil de Pelé y Garrincha'],
+  ['POR',1964,1968,95,'Portugal de Eusébio'],
+  ['PRK',1966,1967,65,'Revelación Norcoreana'],
+  ['NED',1974,1978,135,'Naranja Mecánica (Cruyff)'],
+  ['POL',1974,1982,95,'Polonia de Lato y Boniek'],
+  ['ARG',1978,1990,115,'Argentina Kempes–Maradona'],
+  ['FRA',1982,1986,105,'Cuadrado Mágico (Platini)'],
+  ['DEN',1984,1992,95,'Dinamita Danesa'],
+  ['CMR',1988,1992,70,'Leones Indomables'],
+  ['COL',1990,1994,80,'Colombia de Valderrama'],
+  ['BUL',1994,1996,85,'Bulgaria de Stoichkov'],
+  ['ROU',1994,1998,85,'Rumania de Hagi'],
+  ['NGA',1994,1998,75,'Súper Águilas Doradas'],
+  ['CRO',1996,1998,90,'Croacia de Šuker'],
+  ['FRA',1998,2002,130,'Francia de Zidane'],
+  ['TUR',2002,2003,70,'Turquía 2002'],
+  ['SEN',2002,2003,65,'Senegal 2002'],
+  ['ESP',2008,2012,140,'La Roja (Tiki-Taka)'],
+  ['GHA',2006,2010,70,'Ghana Dorada'],
+  ['CHI',2013,2017,100,'Generación Dorada Chilena'],
+  ['COL',2013,2016,85,'Colombia de James'],
+  ['CRC',2014,2015,65,'Costa Rica 2014'],
+  ['BEL',2014,2021,105,'Diablos Rojos Dorados'],
+  ['ISL',2015,2018,65,'Hazaña Islandesa'],
+  ['FRA',2016,2024,125,'Francia de Mbappé'],
+  ['CRO',2018,2022,100,'Croacia de Modrić'],
+  ['ARG',2021,2026,120,'La Scaloneta (Messi)'],
+  ['MAR',2022,2026,85,'Marruecos Histórico'],
+  ['GEO',2024,2026,60,'Revelación Georgiana']
+];
+
+const REAL_PLAYERS_CSV = `
+AUT|Matthias Sindelar|FW|1926|1939|94
+ITA|Giuseppe Meazza|FW|1930|1939|95
+URU|José Nasazzi|DF|1923|1936|92
+URU|Héctor Scarone|FW|1917|1930|93
+ARG|Alfredo Di Stéfano|FW|1947|1962|98
+ESP|Ricardo Zamora|GK|1920|1936|92
+HUN|Ferenc Puskás|FW|1945|1962|98
+HUN|Sándor Kocsis|FW|1948|1956|94
+GER|Fritz Walter|MF|1940|1958|93
+GER|Franz Beckenbauer|DF|1965|1977|98
+GER|Gerd Müller|FW|1966|1974|97
+GER|Lothar Matthäus|MF|1980|2000|95
+GER|Miroslav Klose|FW|2001|2014|92
+GER|Manuel Neuer|GK|2009|2024|94
+BRA|Pelé|FW|1957|1971|99
+BRA|Garrincha|FW|1955|1966|96
+BRA|Zico|MF|1976|1986|95
+BRA|Romário|FW|1987|2005|95
+BRA|Ronaldo Nazário|FW|1994|2011|98
+BRA|Ronaldinho|FW|1999|2013|96
+BRA|Neymar Jr|FW|2010|2026|93
+BRA|Vinícius Jr|FW|2019|2026|93
+URS|Lev Yashin|GK|1954|1967|96
+POR|Eusébio|FW|1961|1973|96
+POR|Luís Figo|MF|1991|2006|94
+POR|Cristiano Ronaldo|FW|2003|2026|98
+ENG|Bobby Charlton|MF|1958|1970|95
+ENG|Bobby Moore|DF|1962|1973|94
+ENG|Harry Kane|FW|2015|2026|93
+ENG|Jude Bellingham|MF|2020|2026|92
+NED|Johan Cruyff|FW|1966|1977|98
+NED|Marco van Basten|FW|1983|1992|96
+NED|Virgil van Dijk|DF|2015|2026|92
+ARG|Mario Kempes|FW|1973|1982|93
+ARG|Diego Maradona|MF|1977|1994|99
+ARG|Gabriel Batistuta|FW|1991|2002|94
+ARG|Lionel Messi|FW|2005|2026|99
+FRA|Michel Platini|MF|1976|1987|96
+FRA|Zinédine Zidane|MF|1994|2006|97
+FRA|Thierry Henry|FW|1997|2010|95
+FRA|Kylian Mbappé|FW|2017|2026|96
+ITA|Roberto Baggio|FW|1988|2004|95
+ITA|Paolo Maldini|DF|1988|2002|96
+ITA|Gianluigi Buffon|GK|1997|2018|95
+ESP|Xavi Hernández|MF|2000|2014|96
+ESP|Andrés Iniesta|MF|2006|2018|96
+ESP|Lamine Yamal|FW|2023|2026|91
+CHI|Elías Figueroa|DF|1966|1982|94
+CHI|Iván Zamorano|FW|1987|2001|91
+CHI|Marcelo Salas|FW|1994|2007|92
+CHI|Alexis Sánchez|FW|2006|2026|92
+CHI|Arturo Vidal|MF|2007|2025|91
+URU|Diego Forlán|FW|2002|2014|92
+URU|Luis Suárez|FW|2007|2024|94
+COL|Carlos Valderrama|MF|1985|1998|91
+COL|James Rodríguez|MF|2011|2026|91
+MEX|Hugo Sánchez|FW|1977|1998|93
+PER|Teófilo Cubillas|MF|1968|1982|92
+POL|Robert Lewandowski|FW|2008|2026|95
+CRO|Luka Modrić|MF|2006|2026|96
+BEL|Kevin De Bruyne|MF|2010|2026|94
+NOR|Erling Haaland|FW|2019|2026|95
+SWE|Zlatan Ibrahimović|FW|2001|2023|93
+DEN|Michael Laudrup|MF|1982|1998|94
+BUL|Hristo Stoichkov|FW|1987|1999|94
+ROU|Gheorghe Hagi|MF|1983|2000|93
+CZE|Pavel Nedvěd|MF|1994|2006|94
+UKR|Andriy Shevchenko|FW|1995|2012|94
+CMR|Samuel Eto'o|FW|1997|2014|93
+CIV|Didier Drogba|FW|2002|2014|93
+EGY|Mohamed Salah|FW|2011|2026|94
+SEN|Sadio Mané|FW|2012|2026|92
+MAR|Achraf Hakimi|DF|2016|2026|91
+LBR|George Weah|FW|1987|2007|94
+KOR|Son Heung-min|FW|2010|2026|92
+JPN|Hidetoshi Nakata|MF|1997|2006|89
+USA|Christian Pulisic|FW|2016|2026|89
+`.trim();
+
+const REFEREES = [
+  'Pierluigi Collina','Howard Webb','Néstor Pitana','Szymon Marciniak','Björn Kuipers',
+  'Nicola Rizzoli','Horacio Elizondo','Markus Merk','Sándor Puhl','Michel Vautrot',
+  'Jack Taylor','John Langenus','Arthur Ellis','Ken Aston','Gottfried Dienst',
+  'Félix Brych','Cüneyt Çakır','Ravshan Irmatov','Carlos Simon','Benito Archundia',
+  'Wilton Sampaio','Anthony Taylor','Daniele Orsato','Clément Turpin','Michael Oliver'
+];
+
+const REGEN_FIRST = {
+  UEFA:['Lucas','Mateo','Luka','Marco','Hugo','Niklas','Jonas','Matteo','Liam','Theo'],
+  CONMEBOL:['Santiago','Matías','Thiago','Gabriel','Nicolás','Sebastián','Diego','Facundo','Enzo'],
+  CONCACAF:['Carlos','Luis','Javier','Tyler','Jordan','Kevin','Miguel','Andrés','Devon'],
+  CAF:['Moussa','Ibrahim','Youssef','Sadio','Kofi','Samuel','Amadou','Tariq','Oumar'],
+  AFC:['Kenji','Min-jun','Ali','Hassan','Wei','Riku','Omar','Tariq','Saeed'],
+  OFC:['Liam','Tama','Noah','Jack','Kahu','Sione','Callum','Tevita']
+};
+const REGEN_LAST = {
+  UEFA:['Silva','Müller','Rossi','Moreau','Kovačić','Novak','Lindholm','Varga','Jensen'],
+  CONMEBOL:['Gómez','Rojas','Pereira','Benítez','Morales','Almeida','Vargas','Castro','Mendoza'],
+  CONCACAF:['Hernández','Ramírez','Brooks','Campbell','Torres','Cruz','Vázquez','Smith'],
+  CAF:['Diallo','Traoré','Mensah','Okafor','Benali','Ndiaye','Kouyaté','Bamba','Touré'],
+  AFC:['Tanaka','Kim','Al-Mansoor','Haddad','Zhang','Sato','Park','Al-Qahtani'],
+  OFC:['Taylor','Tui','Williams','Mana','Patel','Brown','Kava']
+};
+
+// =========================================================================
+// 3. ESTADO GLOBAL Y PERSISTENCIA EN LA NUBE (FIRESTORE + AUTH)
+// =========================================================================
+let STATE = null;
+let ACTIVE_TAB = 'resumen';
+let SELECTED_DIV = 'D1';
+let SELECTED_ZONE = 0;
+let SELECTED_CUP_ROUND = 0;
+let SELECTED_LC_ROUND = 0;
+let SELECTED_DRAW_KEY = null;
+let SELECTED_TEAM_SQUAD = 'ARG';
+let MATCH_FILTER_COMP = 'ALL';
+let LIVE_CTX = null;
+let LIVE_TIMER = null;
+let DRAW_TIMER = null;
+
+let H2H_MODE = 'pair';
+let H2H_A = 'ARG';
+let H2H_B = 'BRA';
+let H2H_SORT = 'pj';
+let ARCHIVE_YEAR = 1904;
+let ARCHIVE_SUB = 'resumen';
+let ARCHIVE_DIV = 'D1';
+let ARCHIVE_ZONE = 0;
+let ARCHIVE_COMP = 'ALL';
+let ARCHIVE_SEARCH = '';
+let CAL_MONTH = 'ALL';
+let CAL_COMP = 'ALL';
+let CAL_TEAM = 'ALL';
+let CAL_SUB = 'mensual'; // 'mensual' | 'equipo' | 'postergados'
+let FIXTURE_TEAM = 'ARG';
+let FIXTURE_FILTER = 'ALL'; // 'ALL' | 'LIGA' | 'COPAS' | 'PEND' | 'JUG'
+let FIXTURE_YEAR = null;
+let PREV_TAB = 'resumen';
+
+let H2H_INDEX = {};
+let TEAM_MATCH_INDEX = {};
+let SEASON_MATCH_INDEX = {};
+
+// Cloud state
+let FB_DB = null;
+let FB_AUTH = null;
+let FB_USER = null;
+let FB_APP_ID = typeof __app_id !== 'undefined' ? __app_id : 'fifa-universo-historico';
+let CLOUD_STATUS = 'offline'; // 'offline' | 'saving' | 'saved'
+let LAST_SAVE_TIME = '';
+let SAVE_DEBOUNCE = null;
+let SLOTS_META = { slot1: null, slot2: null, slot3: null };
+
+function updateCloudPill() {
+  const pill = $('cloudPill');
+  if (!pill) return;
+  if (CLOUD_STATUS === 'saving') {
+    pill.className = 'cloud-pill saving';
+    pill.textContent = '☁️ Guardando...';
+  } else if (CLOUD_STATUS === 'saved') {
+    pill.className = 'cloud-pill';
+    pill.textContent = `☁️ Guardado${LAST_SAVE_TIME ? ' ' + LAST_SAVE_TIME : ''}`;
+  } else {
+    pill.className = 'cloud-pill offline';
+    pill.textContent = '💾 En memoria';
+  }
+}
+
+async function initCloudAndRestore() {
+  try {
+    if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+    const cfg = JSON.parse(__firebase_config);
+    const app = initializeApp(cfg);
+    FB_AUTH = getAuth(app);
+    FB_DB = getFirestore(app);
+
+    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+      await signInWithCustomToken(FB_AUTH, __initial_auth_token);
+    } else {
+      await signInAnonymously(FB_AUTH);
+    }
+    FB_USER = FB_AUTH.currentUser;
+    if (!FB_USER) return;
+
+    await refreshSlotsMeta();
+    const snap = await getDoc(doc(FB_DB, 'artifacts', FB_APP_ID, 'users', FB_USER.uid, 'saves', 'autosave'));
+    if (snap.exists()) {
+      const payload = snap.data();
+      if (payload && payload.stateJson) {
+        const restored = JSON.parse(payload.stateJson);
+        if (restored && restored.teams && restored.season) {
+          STATE = restored;
+          ensureArchiveFields();
+          rebuildIndexes();
+          ARCHIVE_YEAR = STATE.year;
+          CLOUD_STATUS = 'saved';
+          LAST_SAVE_TIME = payload.savedAt || '';
+          toast(`☁️ Partida restaurada automáticamente (Año ${STATE.year})`);
+          render();
+          return;
+        }
+      }
+    }
+    CLOUD_STATUS = 'saved';
+    updateCloudPill();
+  } catch (e) {
+    CLOUD_STATUS = 'offline';
+    updateCloudPill();
+  }
+}
+
+function packCompactStateForCloud() {
+  // Mantiene el documento muy por debajo del límite de 1 MB de Firestore
+  const clone = { ...STATE };
+  if (clone.matchArchive && clone.matchArchive.length > 6000) {
+    clone.matchArchive = clone.matchArchive.slice(-6000);
+  }
+  if (clone.bulletin && clone.bulletin.length > 80) {
+    clone.bulletin = clone.bulletin.slice(0, 80);
+  }
+  return JSON.stringify(clone);
+}
+
+async function saveCloudDoc(slotKey = 'autosave', silent = true) {
+  if (!FB_DB || !FB_USER) return false;
+  try {
+    CLOUD_STATUS = 'saving';
+    updateCloudPill();
+    const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const meta = {
+      year: STATE.year,
+      seasons: STATE.history.length,
+      matches: (STATE.matchArchive || []).length,
+      savedAt: nowStr
+    };
+    await setDoc(doc(FB_DB, 'artifacts', FB_APP_ID, 'users', FB_USER.uid, 'saves', slotKey), {
+      ...meta,
+      stateJson: packCompactStateForCloud()
+    });
+    if (slotKey !== 'autosave') SLOTS_META[slotKey] = meta;
+    CLOUD_STATUS = 'saved';
+    LAST_SAVE_TIME = nowStr;
+    updateCloudPill();
+    if (!silent) toast(`☁️ Guardado en la nube (${slotKey === 'autosave' ? STATE.year : slotKey.toUpperCase()})`);
+    return true;
+  } catch (e) {
+    CLOUD_STATUS = 'offline';
+    updateCloudPill();
+    if (!silent) toast('Error al guardar en la nube', 'err');
+    return false;
+  }
+}
+
+function scheduleAutoSave() {
+  if (!STATE || !STATE.config || !STATE.config.autoSave || !FB_DB || !FB_USER) return;
+  if (SAVE_DEBOUNCE) clearTimeout(SAVE_DEBOUNCE);
+  CLOUD_STATUS = 'saving';
+  updateCloudPill();
+  SAVE_DEBOUNCE = setTimeout(() => { saveCloudDoc('autosave', true); }, 1400);
+}
+
+async function refreshSlotsMeta() {
+  if (!FB_DB || !FB_USER) return;
+  for (const k of ['slot1', 'slot2', 'slot3']) {
+    try {
+      const snap = await getDoc(doc(FB_DB, 'artifacts', FB_APP_ID, 'users', FB_USER.uid, 'saves', k));
+      SLOTS_META[k] = snap.exists() ? {
+        year: snap.data().year, seasons: snap.data().seasons,
+        matches: snap.data().matches, savedAt: snap.data().savedAt
+      } : null;
+    } catch (_) { SLOTS_META[k] = null; }
+  }
+}
+
+window.quickSaveCloud = () => saveCloudDoc('autosave', false);
+window.saveToSlot = async (k) => { await saveCloudDoc(k, false); render(); };
+window.loadFromSlot = async (k) => {
+  if (!FB_DB || !FB_USER) { toast('Nube no disponible', 'err'); return; }
+  try {
+    const snap = await getDoc(doc(FB_DB, 'artifacts', FB_APP_ID, 'users', FB_USER.uid, 'saves', k));
+    if (!snap.exists() || !snap.data().stateJson) { toast('Ranura vacía', 'warn'); return; }
+    STATE = JSON.parse(snap.data().stateJson);
+    ensureArchiveFields();
+    rebuildIndexes();
+    ARCHIVE_YEAR = STATE.year;
+    toast(`☁️ Cargada ${k.toUpperCase()} (Año ${STATE.year})`);
+    render();
+  } catch (e) { toast('Error al cargar ranura', 'err'); }
+};
+window.deleteSlot = (k) => {
+  openConfirm(`Borrar ${k.toUpperCase()}`, '¿Deseas eliminar esta ranura guardada en la nube?', async () => {
+    if (FB_DB && FB_USER) {
+      await deleteDoc(doc(FB_DB, 'artifacts', FB_APP_ID, 'users', FB_USER.uid, 'saves', k));
+      SLOTS_META[k] = null;
+      toast(`🗑️ ${k.toUpperCase()} eliminada`, 'warn');
+      render();
+    }
+  });
+};
+
+// =========================================================================
+// 4. ARCHIVO COMPACTO DE PARTIDOS (TUPLAS) E ÍNDICES
+// Tupla: [y, dt, c, d, r, h, a, hg, ag, et, ph, pa, rep, n, ref]
+// =========================================================================
+function ensureArchiveFields() {
+  if (!STATE.matchArchive) STATE.matchArchive = [];
+  if (!STATE.seasonArchives) STATE.seasonArchives = {};
+  if (STATE.config && STATE.config.autoSave === undefined) STATE.config.autoSave = true;
+}
+
+function indexTuple(t, idx) {
+  const h = t[5], a = t[6], y = t[0];
+  const pk = h < a ? `${h}|${a}` : `${a}|${h}`;
+  (H2H_INDEX[pk] = H2H_INDEX[pk] || []).push(idx);
+  (TEAM_MATCH_INDEX[h] = TEAM_MATCH_INDEX[h] || []).push(idx);
+  (TEAM_MATCH_INDEX[a] = TEAM_MATCH_INDEX[a] || []).push(idx);
+  (SEASON_MATCH_INDEX[y] = SEASON_MATCH_INDEX[y] || []).push(idx);
+}
+
+function rebuildIndexes() {
+  H2H_INDEX = {};
+  TEAM_MATCH_INDEX = {};
+  SEASON_MATCH_INDEX = {};
+  const arr = STATE.matchArchive || [];
+  for (let i = 0; i < arr.length; i++) indexTuple(arr[i], i);
+}
+
+function archivePlayedMatch(m) {
+  ensureArchiveFields();
+  const tup = [
+    STATE.year, m.date || `${STATE.year}-06-15`, m.comp, m.divCode || '', m.roundName || '',
+    m.h, m.a, m.hg, m.ag, m.et ? 1 : 0, m.pens ? m.pens.h : -1, m.pens ? m.pens.a : -1,
+    m.replayNum || 0, m.neutral ? 1 : 0, m.ref || ''
+  ];
+  const idx = STATE.matchArchive.length;
+  STATE.matchArchive.push(tup);
+  indexTuple(tup, idx);
+}
+
+function toast(msg, type = 'ok') {
+  const wrap = $('toastWrap');
+  if (!wrap) return;
+  const el = document.createElement('div');
+  el.className = 'toast' + (type === 'warn' ? ' warn' : type === 'err' ? ' err' : '');
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; setTimeout(() => el.remove(), 320); }, 3200);
+}
+
+function openConfirm(title, desc, onYes) {
+  $('confirmModalBody').innerHTML = `
+    <h3 style="margin:0 0 8px">${esc(title)}</h3>
+    <p class="muted" style="margin:0 0 14px">${esc(desc)}</p>
+    <div class="flex-wrap" style="justify-content:flex-end">
+      <button onclick="window._closeConfirm()">Cancelar</button>
+      <button class="btn-red" onclick="window._runConfirm()">Confirmar</button>
+    </div>
+  `;
+  window._confirmCb = onYes;
+  $('confirmModal').classList.add('open');
+}
+window._closeConfirm = () => { $('confirmModal').classList.remove('open'); window._confirmCb = null; };
+window._runConfirm = () => { const cb = window._confirmCb; window._closeConfirm(); if (cb) cb(); };
+
+// =========================================================================
+// 5. INICIALIZACIÓN DE EQUIPOS, JUGADORES Y REGLAS IFAB
+// =========================================================================
+function parseInitialTeams() {
+  const teams = {};
+  TEAMS_CSV.split('\n').forEach(line => {
+    const p = line.trim().split('|');
+    if (p.length < 8) return;
+    const [id, name, flag, conf, affil, endY, elo, type, succ] = p;
+    teams[id] = {
+      id, name, flag, conf,
+      affil: parseInt(affil, 10), endYear: parseInt(endY, 10) || 0,
+      baseElo: parseInt(elo, 10), elo: parseInt(elo, 10), form: 0,
+      type, nonFifa: (type === 'A' || type === 'B' || type === 'C'),
+      successor: succ || '', div: null, zone: 0,
+      absentYears: 0, absentType: null, forcePrelim: false,
+      titles: { d1: 0, fifaCup: 0, leagueCup: 0 },
+      finals: { fifaCup: 0, leagueCup: 0 }, d1Seasons: 0
+    };
+  });
+  return teams;
+}
+
+function parseInitialPlayers() {
+  const players = {};
+  let idx = 1;
+  REAL_PLAYERS_CSV.split('\n').forEach(line => {
+    const p = line.trim().split('|');
+    if (p.length < 6) return;
+    const [teamId, name, pos, from, to, rating] = p;
+    const pid = 'RP_' + (idx++);
+    players[pid] = {
+      id: pid, teamId, name, pos,
+      from: parseInt(from, 10), to: parseInt(to, 10),
+      rating: parseInt(rating, 10),
+      isReal: true, goals: 0, seasonGoals: 0, caps: 0
+    };
+  });
+  return players;
+}
+
+function buildInitialState() {
+  return {
+    year: 1904, matchSeq: 1,
+    config: {
+      useReplaysPre1970: true, goldenGoal1996_2003: true,
+      davidRule: true, chaosGolden: false, manualDrawDefault: true, autoSave: true
+    },
+    teams: parseInitialTeams(),
+    players: parseInitialPlayers(),
+    dynamicGolden: [], customAbsences: [], liftedAbsences: [],
+    bulletin: [{ year: 1904, text: 'Fundación de la FIFA en París. Arranca la Copa FIFA inaugural con 8 selecciones.' }],
+    history: [], ballonDor: [], matchArchive: [], seasonArchives: {},
+    drawSessions: {}, season: null
+  };
+}
+
+function getTeamName(id, year) {
+  const t = STATE.teams[id];
+  if (!t) return id;
+  const list = RENAMES[id];
+  if (list) {
+    for (const [until, oldName] of list) if (year <= until) return oldName;
+  }
+  return t.name;
+}
+
+function divRank(div) { return div ? (parseInt(div.replace('D', ''), 10) || 99) : 99; }
+
+function getIFAB(year) {
+  return {
+    ptsWin: year >= 1994 ? 3 : 2,
+    useGoalAvg: year < 1970,
+    cards: year >= 1970,
+    penalties: year >= 1970,
+    useReplays: year < 1970 && STATE.config.useReplaysPre1970,
+    goldenGoal: year >= 1996 && year <= 2003 && STATE.config.goldenGoal1996_2003,
+    subs: year >= 2020 ? 5 : year >= 1995 ? 3 : year >= 1968 ? 2 : year >= 1965 ? 1 : 0,
+    varOn: year >= 2018,
+    awayGoalsLC: year >= 1965 && year <= 2020,
+    lambdaBase: year <= 1924 ? 1.65 : year <= 1969 ? 1.50 : 1.35
+  };
+}
+
+function isWarPause(year) { return (year >= 1915 && year <= 1918) || (year >= 1940 && year <= 1945); }
+
+function getAbsence(teamId, year) {
+  if (STATE.liftedAbsences.some(x => x.id === teamId && year >= x.year)) return null;
+  for (const c of STATE.customAbsences) {
+    if (c.id === teamId && year >= c.from && (c.to === 0 || year <= c.to)) return c;
+  }
+  for (const [id, from, to, type, reason] of HIST_ABSENCES) {
+    if (id === teamId && year >= from && (to === 0 || year <= to)) return { id, from, to, type, reason };
+  }
+  const t = STATE.teams[teamId];
+  if (year === 1966 && t && t.conf === 'CAF' && !t.nonFifa && teamId !== 'RSA') {
+    return { id: teamId, from: 1966, to: 1966, type: 'W', reason: 'Boicot Africano de 1966' };
+  }
+  return null;
+}
+
+function getGoldenBonus(teamId, year) {
+  let best = 0, label = '';
+  const check = (id, from, to, peak, lbl) => {
+    if (id !== teamId || year < from || year > to) return;
+    const span = Math.max(1, to - from);
+    const mid = from + span / 2;
+    const dist = Math.abs(year - mid) / (span / 2 + 0.5);
+    const val = Math.round(peak * (1 - 0.45 * dist * dist));
+    if (val > best) { best = val; label = lbl; }
+  };
+  for (const [id, f, t, p, l] of HIST_GOLDEN) check(id, f, t, p, l);
+  for (const g of STATE.dynamicGolden) check(g.id, g.from, g.to, g.peak, g.label);
+  return { bonus: best, label };
+}
+
+function ensureSquad(teamId, year) {
+  const active = Object.values(STATE.players).filter(p => p.teamId === teamId && year >= p.from && year <= p.to);
+  if (active.length >= 4) return active;
+  const t = STATE.teams[teamId];
+  const conf = t ? t.conf : 'UEFA';
+  const fN = REGEN_FIRST[conf] || REGEN_FIRST.UEFA;
+  const lN = REGEN_LAST[conf] || REGEN_LAST.UEFA;
+  const posList = ['GK', 'DF', 'MF', 'FW', 'FW'];
+  const need = 5 - active.length;
+  for (let i = 0; i < need; i++) {
+    const pid = `RG_${teamId}_${year}_${Math.floor(Math.random() * 99999)}`;
+    const pObj = {
+      id: pid, teamId,
+      name: `${fN[randInt(0, fN.length - 1)]} ${lN[randInt(0, lN.length - 1)]}`,
+      pos: posList[active.length % posList.length],
+      from: year - randInt(0, 3), to: year + randInt(7, 13),
+      rating: clamp(Math.round(58 + ((t ? t.elo : 1400) - 1150) / 22 + rand(-5, 6)), 55, 89),
+      isReal: false, goals: 0, seasonGoals: 0, caps: 0
+    };
+    STATE.players[pid] = pObj;
+    active.push(pObj);
+  }
+  return active;
+}
+
+function pickScorer(teamId, year) {
+  const sq = ensureSquad(teamId, year);
+  const w = sq.map(p => (p.pos === 'FW' ? 5 : p.pos === 'MF' ? 3 : p.pos === 'DF' ? 1 : 0.05) * (p.isReal ? 1.5 : 1) * (p.rating / 70));
+  let r = Math.random() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < sq.length; i++) { r -= w[i]; if (r <= 0) return sq[i]; }
+  return sq[0];
+}
+
+// =========================================================================
+// 6. PIRÁMIDE, FIXTURES, REPROGRAMACIÓN SEGURA Y MOTOR DE PARTIDOS
+// =========================================================================
+function getPyramidSchema(year, fifaCount) {
+  if (year < 1920) return null;
+  if (year <= 1927) {
+    return {
+      proMax: 0, playoffs: false,
+      divs: [
+        { code:'D1', name:'Primera División', cap:16, zones:1, up:0, down:2, pro:false },
+        { code:'D2', name:'Segunda División', cap:24, zones:1, up:2, down:0, pro:false }
+      ]
+    };
+  }
+  if (year <= 1949) {
+    const hasD3 = fifaCount > 36;
+    const divs = [
+      { code:'D1', name:'Primera División', cap:16, zones:1, up:0, down:2, pro:false },
+      { code:'D2', name:'Segunda División', cap:20, zones:1, up:2, down:hasD3 ? 2 : 0, pro:false }
+    ];
+    if (hasD3) divs.push({ code:'D3', name:'Tercera División', cap:24, zones:1, up:2, down:0, pro:false });
+    return { proMax: 0, playoffs: false, divs };
+  }
+  if (year <= 1967) {
+    return {
+      proMax: 3, playoffs: false,
+      divs: [
+        { code:'D1', name:'Primera División (Pro)', cap:18, zones:1, up:0, down:3, pro:true },
+        { code:'D2', name:'Segunda División (Pro)', cap:20, zones:1, up:3, down:3, pro:true },
+        { code:'D3', name:'Tercera División (Pro)', cap:24, zones:1, up:3, down:2, pro:true },
+        { code:'D4', name:'Primera Amateur', cap:24, zones:1, up:2, down:fifaCount > 86 ? 4 : 0, pro:false },
+        ...(fifaCount > 86 ? [{ code:'D5', name:'Segunda Amateur', cap:24, zones:2, up:2, down:0, pro:false }] : [])
+      ]
+    };
+  }
+  const hasD6 = fifaCount > 138;
+  const divs = [
+    { code:'D1', name:'Primera División (Pro)', cap:20, zones:1, up:0, down:3, pro:true },
+    { code:'D2', name:'Segunda División (Pro)', cap:22, zones:1, up:3, down:4, pro:true },
+    { code:'D3', name:'Tercera División (Pro)', cap:24, zones:1, up:4, down:2, pro:true },
+    { code:'D4', name:'Primera Amateur', cap:24, zones:1, up:2, down:4, pro:false },
+    { code:'D5', name:'Segunda Amateur', cap:24, zones:2, up:2, down:hasD6 ? 4 : 0, pro:false }
+  ];
+  if (hasD6) divs.push({ code:'D6', name:'Tercera Amateur', cap:24, zones:4, up:2, down:0, pro:false });
+  return { proMax: 3, playoffs: year >= 1987, divs };
+}
+
+function assignGeographicZone(teamId, numZones) {
+  if (numZones <= 1) return 0;
+  const c = STATE.teams[teamId].conf;
+  if (numZones === 2) return (c === 'CONMEBOL' || c === 'CONCACAF' || c === 'UEFA') ? 0 : 1;
+  if (c === 'UEFA') return 0;
+  if (c === 'CONMEBOL' || c === 'CONCACAF') return 1;
+  if (c === 'CAF') return 2;
+  return 3;
+}
+
+function makeMatchObj(h, a, opts = {}) {
+  const uid = `M_${STATE.year}_${STATE.matchSeq++}`;
+  return {
+    uid, tieId: opts.tieId || uid, h, a,
+    date: opts.date || `${STATE.year}-06-15`,
+    originalDate: null, postponed: false, postponeReason: '',
+    comp: opts.comp || 'LIGA', divCode: opts.divCode || '', zoneIdx: opts.zoneIdx || 0,
+    roundName: opts.roundName || '', neutral: !!opts.neutral, david: !!opts.david,
+    kFactor: opts.kFactor || 24, knockout: !!opts.knockout, allowET: !!opts.allowET,
+    allowReplay: !!opts.allowReplay, replayNum: opts.replayNum || 0, parentUid: opts.parentUid || null,
+    twoLeg: !!opts.twoLeg, leg: opts.leg || 1, firstLegH: opts.firstLegH ?? null, firstLegA: opts.firstLegA ?? null,
+    ref: opts.ref || REFEREES[randInt(0, REFEREES.length - 1)],
+    played: false, hg: 0, ag: 0, et: false, pens: null, coinToss: false,
+    needsReplay: false, replayUid: null, winner: null, events: []
+  };
+}
+
+function generateDoubleRoundRobin(teamIds, comp, divCode, zoneIdx) {
+  if (!teamIds || teamIds.length < 2) return [];
+  const year = STATE.year;
+  const isStrict = year >= 1950;
+
+  // 1. Siembra equilibrada anti-muros (4 cuartiles por Elo intercalados)
+  const sortedByElo = [...teamIds].sort((a, b) => (STATE.teams[b]?.elo || 1500) - (STATE.teams[a]?.elo || 1500));
+  const qSize = Math.ceil(sortedByElo.length / 4);
+  const seeded = [];
+  for (let i = 0; i < qSize; i++) {
+    for (let q = 0; q < 4; q++) {
+      const idx = q * qSize + i;
+      if (idx < sortedByElo.length) seeded.push(sortedByElo[idx]);
+    }
+  }
+  const list = [...seeded];
+  if (list.length % 2 === 1) list.push('BYE');
+  const n = list.length;
+  const R = n - 1;
+  const half = n / 2;
+
+  // 2. Primera rueda base (Método del Círculo / Berger)
+  const firstHalf = [];
+  const arr = [...list];
+  for (let r = 0; r < R; r++) {
+    const rm = [];
+    for (let i = 0; i < half; i++) {
+      const t1 = arr[i], t2 = arr[n - 1 - i];
+      if (t1 === 'BYE' || t2 === 'BYE') continue;
+      const flip = (r % 2 === 1 && i === 0) || (i % 2 === 1);
+      rm.push({ u: flip ? t2 : t1, v: flip ? t1 : t2, ori: 0 });
+    }
+    firstHalf.push(rm);
+    arr.splice(1, 0, arr.pop());
+  }
+
+  // 3. Segunda rueda asimétrica (0% espejo + separación mínima S en Era Estricta)
+  const minSep = isStrict ? Math.max(1, teamIds.length >= 22 ? Math.min(8, R - 2) : Math.min(6, R - 2)) : Math.max(1, Math.min(3, R - 2));
+  const perm = new Array(R).fill(-1);
+  const used = new Array(R).fill(false);
+
+  // Asignación desde R-1 hacia 0 garantizando (R + j) - i >= minSep y j !== i
+  for (let i = R - 1; i >= 0; i--) {
+    const minJ = Math.max(0, i - (R - minSep));
+    const cands = [];
+    for (let j = minJ; j < R; j++) {
+      if (!used[j] && j !== i) cands.push(j);
+    }
+    if (!cands.length) {
+      for (let j = 0; j < R; j++) if (!used[j] && j !== i) cands.push(j);
+    }
+    if (!cands.length) {
+      for (let j = 0; j < R; j++) if (!used[j]) cands.push(j);
+    }
+    const pick = cands[randInt(0, cands.length - 1)];
+    perm[i] = pick;
+    used[pick] = true;
+  }
+
+  const secondHalf = Array.from({ length: R }, () => []);
+  for (let i = 0; i < R; i++) {
+    const j = perm[i];
+    secondHalf[j] = firstHalf[i].map(p => ({ refPair: p }));
+  }
+
+  // 4. Optimización de orientaciones local/visita (Hill-climbing rápido en Era Estricta)
+  const totalR = R * 2;
+  const teamSeq = {};
+  teamIds.forEach(id => teamSeq[id] = new Array(totalR).fill(0)); // 1 = L, -1 = V
+
+  const syncSeq = () => {
+    for (let r = 0; r < R; r++) {
+      firstHalf[r].forEach(p => {
+        const h = p.ori === 0 ? p.u : p.v;
+        const a = p.ori === 0 ? p.v : p.u;
+        teamSeq[h][r] = 1; teamSeq[a][r] = -1;
+      });
+      secondHalf[r].forEach(w => {
+        const p = w.refPair;
+        const h = p.ori === 0 ? p.v : p.u;
+        const a = p.ori === 0 ? p.u : p.v;
+        teamSeq[h][R + r] = 1; teamSeq[a][R + r] = -1;
+      });
+    }
+  };
+
+  const scoreTeam = (id) => {
+    const seq = teamSeq[id];
+    let pen = 0, streak = 0, last = 0;
+    const maxAllowed = isStrict ? 2 : 3;
+    for (let k = 0; k < totalR; k++) {
+      const v = seq[k];
+      if (!v) continue;
+      if (v === last) streak++;
+      else { streak = 1; last = v; }
+      if (streak > maxAllowed) pen += (streak - maxAllowed) * 35;
+    }
+    if (isStrict && totalR >= 4) {
+      // Apertura y cierre alternados
+      if (seq[0] && seq[1] && seq[0] === seq[1]) pen += 28;
+      if (seq[totalR - 2] && seq[totalR - 1] && seq[totalR - 2] === seq[totalR - 1]) pen += 28;
+      // Ventanas móviles de 5 jornadas (evitar 4-1 o 5-0)
+      for (let k = 0; k <= totalR - 5; k++) {
+        let sum = 0, cnt = 0;
+        for (let t = 0; t < 5; t++) if (seq[k + t]) { sum += seq[k + t]; cnt++; }
+        if (cnt === 5 && Math.abs(sum) >= 3) pen += 12;
+      }
+    }
+    return pen;
+  };
+
+  syncSeq();
+  const allPairs = [];
+  for (let r = 0; r < R; r++) firstHalf[r].forEach(p => allPairs.push({ p, r1: r, r2: R + perm[r] }));
+
+  const maxPasses = isStrict ? 10 : 3;
+  for (let pass = 0; pass < maxPasses; pass++) {
+    let improved = false;
+    for (let idx = 0; idx < allPairs.length; idx++) {
+      const { p, r1, r2 } = allPairs[idx];
+      const before = scoreTeam(p.u) + scoreTeam(p.v);
+      if (before === 0) continue;
+      // Probar volteo de par (invierte ida y vuelta manteniendo 1L y 1V)
+      p.ori ^= 1;
+      teamSeq[p.u][r1] *= -1; teamSeq[p.v][r1] *= -1;
+      teamSeq[p.u][r2] *= -1; teamSeq[p.v][r2] *= -1;
+      const after = scoreTeam(p.u) + scoreTeam(p.v);
+      if (after < before) {
+        improved = true;
+      } else {
+        p.ori ^= 1;
+        teamSeq[p.u][r1] *= -1; teamSeq[p.v][r1] *= -1;
+        teamSeq[p.u][r2] *= -1; teamSeq[p.v][r2] *= -1;
+      }
+    }
+    if (!improved) break;
+  }
+
+  // 5. Construcción de rondas con fechas reales y árbitros no repetidos
+  const allRaw = [];
+  for (let r = 0; r < R; r++) {
+    allRaw.push(firstHalf[r].map(p => ({ h: p.ori === 0 ? p.u : p.v, a: p.ori === 0 ? p.v : p.u })));
+  }
+  for (let r = 0; r < R; r++) {
+    allRaw.push(secondHalf[r].map(w => {
+      const p = w.refPair;
+      return { h: p.ori === 0 ? p.v : p.u, a: p.ori === 0 ? p.u : p.v };
+    }));
+  }
+
+  const rDates = buildLeagueDates(year, allRaw.length);
+  const refMap = {};
+  return allRaw.map((rm, rIdx) => {
+    const rDate = rDates[rIdx] || rDates[rDates.length - 1];
+    return {
+      num: rIdx + 1, date: rDate,
+      matches: rm.map(p => {
+        const pk = p.h < p.a ? `${p.h}_${p.a}` : `${p.a}_${p.h}`;
+        let ref = REFEREES[randInt(0, REFEREES.length - 1)];
+        if (refMap[pk] === ref) ref = REFEREES[(REFEREES.indexOf(ref) + 1) % REFEREES.length];
+        refMap[pk] = ref;
+        return makeMatchObj(p.h, p.a, { comp, divCode, zoneIdx, roundName: `J${rIdx + 1}`, date: rDate, kFactor: 20, knockout: false, ref });
+      })
+    };
+  });
+}
+
+function auditZoneFixture(zoneObj, year) {
+  const rounds = zoneObj.rounds || [];
+  const totalR = rounds.length;
+  const half = Math.floor(totalR / 2);
+  const isStrict = year >= 1950;
+  let maxStreak = 0, minSep = 999, mirrorCount = 0, altBad = 0, repRefs = 0;
+  const pairFirstRound = {}, pairRef = {}, teamSeq = {};
+  zoneObj.teams.forEach(id => teamSeq[id] = []);
+
+  rounds.forEach((r, rIdx) => {
+    r.matches.forEach(m => {
+      if (teamSeq[m.h]) teamSeq[m.h].push('L');
+      if (teamSeq[m.a]) teamSeq[m.a].push('V');
+      const pk = m.h < m.a ? `${m.h}_${m.a}` : `${m.a}_${m.h}`;
+      if (pairFirstRound[pk] === undefined) {
+        pairFirstRound[pk] = rIdx;
+        pairRef[pk] = m.ref;
+      } else {
+        const sep = rIdx - pairFirstRound[pk];
+        if (sep < minSep) minSep = sep;
+        if (rIdx - half === pairFirstRound[pk]) mirrorCount++;
+        if (pairRef[pk] === m.ref) repRefs++;
+      }
+    });
+  });
+
+  Object.values(teamSeq).forEach(seq => {
+    let cur = 0, last = '';
+    seq.forEach(c => {
+      if (c === last) cur++; else { cur = 1; last = c; }
+      if (cur > maxStreak) maxStreak = cur;
+    });
+    if (seq.length >= 2 && seq[0] === seq[1]) altBad++;
+    if (seq.length >= 2 && seq[seq.length - 1] === seq[seq.length - 2]) altBad++;
+  });
+
+  const totalPairs = Object.keys(pairFirstRound).length || 1;
+  const mirrorPct = Math.round((mirrorCount / totalPairs) * 100);
+  return {
+    era: isStrict ? '⚖️ Asimétrico Balanceado Estricto (1950+)' : '📜 Asimétrico de Época (1920–1949)',
+    maxStreak, minSep: minSep === 999 ? 0 : minSep, mirrorPct, altOk: altBad === 0, repRefs
+  };
+}
+
+function getAllSeasonMatches(seasonObj) {
+  const s = seasonObj || STATE.season;
+  if (!s || s.warPause) return [];
+  const out = [];
+  s.leagues.forEach(lg => lg.zones.forEach(z => z.rounds.forEach(r => r.matches.forEach(m => out.push(m)))));
+  if (s.fifaCup) s.fifaCup.rounds.forEach(r => r.matches.forEach(m => out.push(m)));
+  if (s.leagueCup) s.leagueCup.rounds.forEach(r => r.matches.forEach(m => out.push(m)));
+  if (s.d1Tiebreaker) out.push(s.d1Tiebreaker);
+  (s.playoffs || []).forEach(po => {
+    if (po.sf1) out.push(po.sf1);
+    if (po.sf2) out.push(po.sf2);
+    if (po.final) out.push(po.final);
+  });
+  return out;
+}
+
+function autoRescheduleLeagueConflicts(cupMatches, reasonLabel, seasonObj) {
+  const s = seasonObj || STATE.season;
+  if (!s || !s.leagues || !s.leagues.length || !cupMatches || !cupMatches.length) return 0;
+  const MIN_REST = 2;
+  const cupByTeam = {};
+  cupMatches.forEach(cm => {
+    (cupByTeam[cm.h] = cupByTeam[cm.h] || []).push(cm);
+    (cupByTeam[cm.a] = cupByTeam[cm.a] || []).push(cm);
+  });
+
+  const allMatches = getAllSeasonMatches(s);
+  const busyByTeam = {};
+  allMatches.forEach(om => {
+    (busyByTeam[om.h] = busyByTeam[om.h] || []).push(om);
+    (busyByTeam[om.a] = busyByTeam[om.a] || []).push(om);
+  });
+
+  const isBusyNear = (tid, iso, ignoreUid) => {
+    const arr = busyByTeam[tid] || [];
+    for (let i = 0; i < arr.length; i++) {
+      if (arr[i].uid !== ignoreUid && Math.abs(diffDays(arr[i].date, iso)) < MIN_REST) return true;
+    }
+    return false;
+  };
+
+  let moved = 0;
+  s.leagues.forEach(lg => lg.zones.forEach(z => z.rounds.forEach(r => r.matches.forEach(lm => {
+    if (lm.played) return;
+    const cList = [...(cupByTeam[lm.h] || []), ...(cupByTeam[lm.a] || [])];
+    if (!cList.length) return;
+    const conflict = cList.find(cm => Math.abs(diffDays(lm.date, cm.date)) < MIN_REST);
+    if (!conflict) return;
+
+    // Búsqueda acotada (máx 45 días) para evitar bucles infinitos
+    let found = null;
+    const startD = addDays(conflict.date, 3);
+    for (let step = 0; step < 45; step++) {
+      const cand = addDays(startD, step);
+      if (isMidweek(cand) && !isBusyNear(lm.h, cand, lm.uid) && !isBusyNear(lm.a, cand, lm.uid)) {
+        found = cand; break;
+      }
+    }
+    if (!found) found = nextDowFrom(addDays(conflict.date, 6), 3);
+
+    if (found && found !== lm.date) {
+      if (!lm.originalDate) lm.originalDate = lm.date;
+      const oldD = lm.date;
+      lm.date = found;
+      lm.postponed = true;
+      lm.postponeReason = reasonLabel || `Conflicto con ${conflict.comp}`;
+      if (!s.rescheduleLog) s.rescheduleLog = [];
+      s.rescheduleLog.unshift({
+        uid: lm.uid, h: lm.h, a: lm.a, comp: lm.comp, roundName: lm.roundName,
+        from: oldD, to: found, reason: lm.postponeReason
+      });
+      moved++;
+    }
+  }))));
+
+  if (moved > 0 && !seasonObj) {
+    toast(`🔄 ${moved} partido(s) de Liga postergados automáticamente por Copa`, 'warn');
+  }
+  return moved;
+}
+
+function getEffectiveElo(id, year) {
+  const t = STATE.teams[id];
+  return t.elo + getGoldenBonus(id, year).bonus + t.form;
+}
+
+function simPenalties() {
+  let h = 0, a = 0;
+  for (let i = 0; i < 5; i++) {
+    if (Math.random() < 0.76) h++;
+    if (Math.random() < 0.76) a++;
+  }
+  for (let g = 0; h === a && g < 20; g++) {
+    if (Math.random() < 0.74) h++;
+    if (Math.random() < 0.74) a++;
+  }
+  if (h === a) h++;
+  return { h, a };
+}
+
+function simulateMatchData(m) {
+  const year = STATE.year;
+  const rules = getIFAB(year);
+  const effH = getEffectiveElo(m.h, year) + (m.neutral ? 0 : 65) + randNormal() * 45;
+  const effA = getEffectiveElo(m.a, year) + randNormal() * 45;
+  const diff = clamp(effH - effA, -550, 550);
+
+  const lamH = clamp(rules.lambdaBase * Math.exp(diff / 460), 0.18, 4.8);
+  const lamA = clamp(rules.lambdaBase * Math.exp(-diff / 460), 0.15, 4.5);
+
+  let hg = poisson(lamH), ag = poisson(lamA);
+  const events = [];
+  const addGoals = (count, side, a, b) => {
+    const tid = side === 'h' ? m.h : m.a;
+    for (let i = 0; i < count; i++) {
+      const sc = pickScorer(tid, year);
+      events.push({ min: randInt(a, b), type: 'goal', side, playerId: sc.id, text: `⚽ ${sc.name}${sc.isReal ? ' ★' : ''}` });
+    }
+  };
+  addGoals(hg, 'h', 1, 90);
+  addGoals(ag, 'a', 1, 90);
+
+  if (rules.cards) {
+    const yc = randInt(1, 4);
+    for (let i = 0; i < yc; i++) {
+      const side = Math.random() < 0.5 ? 'h' : 'a';
+      const p = pickScorer(side === 'h' ? m.h : m.a, year);
+      events.push({ min: randInt(10, 89), type: 'yc', side, text: `🟨 ${p.name}` });
+    }
+    if (Math.random() < (rules.varOn ? 0.11 : 0.07)) {
+      const side = Math.random() < 0.5 ? 'h' : 'a';
+      const p = pickScorer(side === 'h' ? m.h : m.a, year);
+      events.push({ min: randInt(25, 88), type: 'rc', side, text: `🟥 Expulsión: ${p.name}${rules.varOn ? ' (VAR)' : ''}` });
+    }
+  }
+  if (rules.varOn && Math.random() < 0.22) {
+    events.push({ min: randInt(15, 85), type: 'var', side: 'n', text: '📺 Revisión VAR completada' });
+  }
+
+  let et = false, pens = null, coinToss = false, needsReplay = false, winner = null;
+
+  if (m.twoLeg && m.leg === 2) {
+    const totH = hg + m.firstLegA, totA = ag + m.firstLegH;
+    if (totH > totA) winner = m.h;
+    else if (totA > totH) winner = m.a;
+    else if (rules.awayGoalsLC && m.firstLegA !== ag) {
+      winner = m.firstLegA > ag ? m.h : m.a;
+      events.push({ min: 90, type: 'info', side: winner === m.h ? 'h' : 'a', text: '⚖️ Clasifica por gol de visitante' });
+    } else {
+      et = true;
+      const eh = poisson(lamH * 0.3), ea = poisson(lamA * 0.3);
+      hg += eh; ag += ea;
+      addGoals(eh, 'h', 91, 120); addGoals(ea, 'a', 91, 120);
+      if (hg + m.firstLegA > ag + m.firstLegH) winner = m.h;
+      else if (ag + m.firstLegH > hg + m.firstLegA) winner = m.a;
+      else {
+        pens = simPenalties();
+        winner = pens.h > pens.a ? m.h : m.a;
+        events.push({ min: 120, type: 'pen', side: winner === m.h ? 'h' : 'a', text: `🥅 Penales: ${pens.h}-${pens.a}` });
+      }
+    }
+  } else if (m.knockout) {
+    if (hg > ag) winner = m.h;
+    else if (ag > hg) winner = m.a;
+    else if (m.allowReplay && m.replayNum === 0) {
+      needsReplay = true;
+      events.push({ min: 90, type: 'info', side: 'n', text: '🔁 Empate en 90\' → Requiere Replay (localía invertida)' });
+    } else {
+      const playET = m.allowET || m.replayNum > 0;
+      if (playET) {
+        et = true;
+        if (rules.goldenGoal && m.replayNum === 0) {
+          const eh = poisson(lamH * 0.32), ea = poisson(lamA * 0.32);
+          if (eh > 0 || ea > 0) {
+            const side = eh >= ea ? 'h' : 'a';
+            if (side === 'h') hg++; else ag++;
+            const sc = pickScorer(side === 'h' ? m.h : m.a, year);
+            events.push({ min: randInt(92, 118), type: 'goal', side, playerId: sc.id, text: `⚡ GOL DE ORO: ${sc.name}${sc.isReal ? ' ★' : ''}` });
+          }
+        } else {
+          const eh = poisson(lamH * 0.32), ea = poisson(lamA * 0.32);
+          hg += eh; ag += ea;
+          addGoals(eh, 'h', 91, 120); addGoals(ea, 'a', 91, 120);
+        }
+      }
+      if (hg > ag) winner = m.h;
+      else if (ag > hg) winner = m.a;
+      else if (m.allowReplay) {
+        const maxRep = m.roundName === 'Final' ? 3 : 2;
+        if (m.replayNum < maxRep) {
+          needsReplay = true;
+          events.push({ min: 120, type: 'info', side: 'n', text: `🔁 Empate tras prórroga → Replay #${m.replayNum + 1} (localía invertida)` });
+        } else {
+          coinToss = true;
+          winner = Math.random() < 0.5 ? m.h : m.a;
+          events.push({ min: 120, type: 'info', side: winner === m.h ? 'h' : 'a', text: `🪙 Moneda al aire: avanza ${getTeamName(winner, year)}` });
+        }
+      } else {
+        pens = simPenalties();
+        winner = pens.h > pens.a ? m.h : m.a;
+        events.push({ min: playET ? 120 : 90, type: 'pen', side: winner === m.h ? 'h' : 'a', text: `🥅 Penales: ${pens.h}-${pens.a}` });
+      }
+    }
+  }
+  events.sort((a, b) => a.min - b.min);
+  return { hg, ag, et, pens, coinToss, needsReplay, winner, events };
+}
+
+function applyMatchResult(m, res) {
+  if (m.played) return;
+  m.played = true;
+  m.hg = res.hg; m.ag = res.ag; m.et = res.et; m.pens = res.pens;
+  m.coinToss = res.coinToss; m.needsReplay = res.needsReplay;
+  m.winner = res.winner; m.events = res.events;
+
+  const year = STATE.year;
+  res.events.forEach(ev => {
+    if (ev.type === 'goal' && ev.playerId && STATE.players[ev.playerId]) {
+      STATE.players[ev.playerId].goals++;
+      STATE.players[ev.playerId].seasonGoals++;
+    }
+  });
+  ensureSquad(m.h, year).forEach(p => p.caps++);
+  ensureSquad(m.a, year).forEach(p => p.caps++);
+
+  const th = STATE.teams[m.h], ta = STATE.teams[m.a];
+  const expH = 1 / (1 + Math.pow(10, (getEffectiveElo(m.a, year) - (getEffectiveElo(m.h, year) + (m.neutral ? 0 : 65))) / 400));
+  const actH = m.hg > m.ag ? 1 : m.hg < m.ag ? 0 : 0.5;
+  const gdMult = Math.abs(m.hg - m.ag) >= 3 ? 1.35 : Math.abs(m.hg - m.ag) === 2 ? 1.15 : 1;
+  const delta = Math.round(m.kFactor * gdMult * (actH - expH));
+  th.elo = clamp(th.elo + delta, 900, 2300);
+  ta.elo = clamp(ta.elo - delta, 900, 2300);
+  th.form = clamp(Math.round(th.form * 0.75 + (actH === 1 ? 12 : actH === 0 ? -12 : 0)), -45, 45);
+  ta.form = clamp(Math.round(ta.form * 0.75 + (actH === 0 ? 12 : actH === 1 ? -12 : 0)), -45, 45);
+
+  archivePlayedMatch(m);
+
+  if (m.needsReplay) {
+    const s = STATE.season;
+    const cup = m.comp === 'COPA FIFA' ? s.fifaCup : (m.comp === 'COPA DE LA LIGA' ? s.leagueCup : null);
+    if (cup) {
+      const rnd = cup.rounds.find(r => r.matches.some(x => x.uid === m.uid));
+      if (rnd) {
+        let newRef = REFEREES[randInt(0, REFEREES.length - 1)];
+        if (newRef === m.ref) newRef = REFEREES[(REFEREES.indexOf(newRef) + 1) % REFEREES.length];
+        const repDate = nextDowFrom(addDays(m.date, 6), 3);
+        const rep = makeMatchObj(m.a, m.h, {
+          tieId: m.tieId, comp: m.comp, roundName: m.roundName, date: repDate,
+          neutral: false, kFactor: m.kFactor, knockout: true, allowET: true,
+          allowReplay: true, replayNum: m.replayNum + 1, parentUid: m.uid, ref: newRef
+        });
+        m.replayUid = rep.uid;
+        rnd.matches.push(rep);
+        autoRescheduleLeagueConflicts([rep], `Conflicto con Replay #${rep.replayNum} ${m.comp}`);
+      }
+    }
+  }
+  checkPostMatchProgressions();
+}
+
+function resolveMatch(m) {
+  if (!m.played) applyMatchResult(m, simulateMatchData(m));
+}
+
+// =========================================================================
+// 7. COPAS, SALA DE SORTEOS BOLA POR BOLA Y PROGRESIÓN
+// =========================================================================
+function getKnockoutRoundName(n) {
+  if (n <= 2) return 'Final';
+  if (n <= 4) return 'Semifinales';
+  if (n <= 8) return 'Cuartos de Final';
+  if (n <= 16) return 'Octavos de Final';
+  if (n <= 32) return '16vos de Final';
+  if (n <= 64) return '32vos de Final';
+  return `Ronda de ${n}`;
+}
+
+function pairTeamsForCup(pool, comp, roundName, opts = {}) {
+  const arr = shuffle(pool);
+  const matches = [];
+  for (let i = 0; i + 1 < arr.length; i += 2) {
+    let h = arr[i], a = arr[i + 1], david = false;
+    if (comp === 'COPA FIFA' && STATE.config.davidRule && !opts.neutral) {
+      if (divRank(STATE.teams[a].div) - divRank(STATE.teams[h].div) >= 2) { [h, a] = [a, h]; david = true; }
+    }
+    if (opts.twoLeg) {
+      matches.push(makeMatchObj(h, a, { ...opts, comp, roundName: `${roundName} (Ida)`, knockout: false, twoLeg: true, leg: 1 }));
+    } else {
+      matches.push(makeMatchObj(h, a, { ...opts, comp, roundName, david, knockout: true }));
+    }
+  }
+  return matches;
+}
+
+function createFifaCup(year, activeFifa, activeNonFifa) {
+  const rules = getIFAB(year);
+  const all = [...activeFifa, ...activeNonFifa];
+  if (all.length < 2) return null;
+  let target = 2;
+  while (target * 2 <= all.length && target < 64) target *= 2;
+  const excess = all.length - target;
+
+  const sorted = [...all].sort((a, b) => {
+    const ta = STATE.teams[a], tb = STATE.teams[b];
+    const ra = ta.forcePrelim ? 999 : divRank(ta.div);
+    const rb = tb.forcePrelim ? 999 : divRank(tb.div);
+    return rb !== ra ? rb - ra : ta.elo - tb.elo;
+  });
+
+  const cup = { name: 'COPA FIFA', rounds: [], waitingByes: [], champion: null, runnerUp: null };
+  if (excess > 0) {
+    const prelimCount = Math.min(sorted.length, excess * 2);
+    const pool = sorted.slice(0, prelimCount);
+    cup.waitingByes = sorted.slice(prelimCount);
+    const rDate = getCupRoundDate(year, false, 0, 'Ronda Preliminar');
+    const opts = { date: rDate, kFactor: 26, allowET: false, allowReplay: rules.useReplays };
+    cup.rounds.push({
+      name: 'Ronda Preliminar', date: rDate,
+      matches: STATE.config.manualDrawDefault ? [] : pairTeamsForCup(pool, 'COPA FIFA', 'Ronda Preliminar', opts),
+      pendingDraw: STATE.config.manualDrawDefault, drawPool: pool, drawOpts: opts
+    });
+  } else {
+    const rName = getKnockoutRoundName(all.length);
+    const rDate = getCupRoundDate(year, false, 0, rName);
+    const opts = { date: rDate, neutral: rName === 'Final', kFactor: rName === 'Final' ? 40 : 30, allowET: all.length <= 8, allowReplay: rules.useReplays };
+    cup.rounds.push({
+      name: rName, date: rDate,
+      matches: STATE.config.manualDrawDefault ? [] : pairTeamsForCup(sorted, 'COPA FIFA', rName, opts),
+      pendingDraw: STATE.config.manualDrawDefault, drawPool: sorted, drawOpts: opts
+    });
+  }
+  return cup;
+}
+
+function createLeagueCup(year, proIds) {
+  if (year < 1960 || proIds.length < 4) return null;
+  const rules = getIFAB(year);
+  const d1 = proIds.filter(id => STATE.teams[id].div === 'D1');
+  const others = proIds.filter(id => STATE.teams[id].div !== 'D1');
+  const need = Math.max(2, 32 - d1.length);
+  const cup = { name: 'COPA DE LA LIGA', rounds: [], waitingByes: [...d1], champion: null, runnerUp: null, isLeagueCup: true };
+
+  if (others.length > need) {
+    const r1Count = Math.min(others.length, (others.length - need) * 2);
+    const pool = others.slice(0, r1Count);
+    cup.waitingByes = [...d1, ...others.slice(r1Count)];
+    const rDate = getCupRoundDate(year, true, 0, 'Ronda 1');
+    const opts = { date: rDate, kFactor: 25, allowET: false, allowReplay: rules.useReplays };
+    cup.rounds.push({
+      name: 'Ronda 1', date: rDate,
+      matches: STATE.config.manualDrawDefault ? [] : pairTeamsForCup(pool, 'COPA DE LA LIGA', 'Ronda 1', opts),
+      pendingDraw: STATE.config.manualDrawDefault, drawPool: pool, drawOpts: opts
+    });
+  } else {
+    const pool = [...d1, ...others];
+    const rName = getKnockoutRoundName(pool.length);
+    cup.waitingByes = [];
+    const rDate = getCupRoundDate(year, true, 0, rName);
+    const opts = { date: rDate, kFactor: 28, allowET: pool.length <= 4, allowReplay: rules.useReplays, twoLeg: rName === 'Semifinales' };
+    cup.rounds.push({
+      name: rName, date: rDate,
+      matches: STATE.config.manualDrawDefault ? [] : pairTeamsForCup(pool, 'COPA DE LA LIGA', rName, opts),
+      pendingDraw: STATE.config.manualDrawDefault, drawPool: pool, drawOpts: opts
+    });
+  }
+  return cup;
+}
+
+function advanceCupIfReady(cup) {
+  if (!cup || cup.champion || !cup.rounds.length) return;
+  const cur = cup.rounds[cup.rounds.length - 1];
+  if (cur.pendingDraw || cur.matches.some(m => !m.played)) return;
+
+  if (cur.matches.length && cur.matches[0].twoLeg && cur.matches.every(m => m.leg === 1)) {
+    const leg2Date = getCupRoundDate(STATE.year, true, cup.rounds.length - 1, 'Semifinales (Vuelta)');
+    const leg2 = cur.matches.map(m1 => makeMatchObj(m1.a, m1.h, {
+      tieId: m1.tieId, comp: cup.name, roundName: 'Semifinales (Vuelta)',
+      date: leg2Date, kFactor: 32, knockout: true, twoLeg: true, leg: 2,
+      firstLegH: m1.hg, firstLegA: m1.ag
+    }));
+    cur.matches.push(...leg2);
+    autoRescheduleLeagueConflicts(leg2, 'Conflicto con Semifinales (Vuelta) Copa de la Liga');
+    return;
+  }
+
+  const winners = [], seen = new Set();
+  for (let i = cur.matches.length - 1; i >= 0; i--) {
+    const m = cur.matches[i];
+    if (!seen.has(m.tieId) && m.winner) { seen.add(m.tieId); winners.push(m.winner); }
+  }
+  const nextPool = [...winners, ...(cup.waitingByes || [])];
+  cup.waitingByes = [];
+
+  if (nextPool.length === 1) {
+    cup.champion = nextPool[0];
+    const fm = cur.matches[cur.matches.length - 1];
+    cup.runnerUp = fm.h === cup.champion ? fm.a : fm.h;
+    if (cup.isLeagueCup) {
+      STATE.teams[cup.champion].titles.leagueCup++;
+      STATE.teams[cup.runnerUp].finals.leagueCup++;
+    } else {
+      STATE.teams[cup.champion].titles.fifaCup++;
+      STATE.teams[cup.runnerUp].finals.fifaCup++;
+    }
+    return;
+  }
+
+  const rules = getIFAB(STATE.year);
+  const rName = getKnockoutRoundName(nextPool.length);
+  const isFinal = rName === 'Final';
+  const isLCSF = cup.isLeagueCup && rName === 'Semifinales';
+  const rDate = getCupRoundDate(STATE.year, !!cup.isLeagueCup, cup.rounds.length, rName);
+  const opts = {
+    date: rDate, neutral: isFinal, kFactor: isFinal ? 40 : 30,
+    allowET: nextPool.length <= 8, allowReplay: !isLCSF && rules.useReplays, twoLeg: isLCSF
+  };
+  const newMatches = STATE.config.manualDrawDefault ? [] : pairTeamsForCup(nextPool, cup.name, rName, opts);
+  cup.rounds.push({
+    name: rName, date: rDate, matches: newMatches,
+    pendingDraw: STATE.config.manualDrawDefault, drawPool: nextPool, drawOpts: opts
+  });
+  if (newMatches.length) autoRescheduleLeagueConflicts(newMatches, `Conflicto con ${rName} ${cup.name}`);
+}
+
+function computeStandings(zoneObj) {
+  const rules = getIFAB(STATE.year);
+  const map = {};
+  zoneObj.teams.forEach(id => { map[id] = { id, pj:0, pg:0, pe:0, pp:0, gf:0, gc:0, gd:0, pts:0 }; });
+  const played = [];
+  zoneObj.rounds.forEach(r => r.matches.forEach(m => {
+    if (!m.played) return;
+    played.push(m);
+    const a = map[m.h], b = map[m.a];
+    a.pj++; b.pj++; a.gf += m.hg; a.gc += m.ag; b.gf += m.ag; b.gc += m.hg;
+    if (m.hg > m.ag) { a.pg++; b.pp++; a.pts += rules.ptsWin; }
+    else if (m.hg < m.ag) { b.pg++; a.pp++; b.pts += rules.ptsWin; }
+    else { a.pe++; b.pe++; a.pts++; b.pts++; }
+  }));
+  Object.values(map).forEach(r => {
+    r.gd = r.gf - r.gc;
+    r.ga = r.gc === 0 ? (r.gf > 0 ? 999 : 1) : r.gf / r.gc;
+  });
+  const rows = Object.values(map);
+  const h2hStats = (ids) => {
+    const set = new Set(ids), hm = {};
+    ids.forEach(id => hm[id] = { pts: 0, gd: 0 });
+    played.forEach(m => {
+      if (set.has(m.h) && set.has(m.a)) {
+        hm[m.h].gd += m.hg - m.ag; hm[m.a].gd += m.ag - m.hg;
+        if (m.hg > m.ag) hm[m.h].pts += rules.ptsWin;
+        else if (m.hg < m.ag) hm[m.a].pts += rules.ptsWin;
+        else { hm[m.h].pts++; hm[m.a].pts++; }
+      }
+    });
+    return hm;
+  };
+  rows.sort((a, b) => {
+    if (b.pts !== a.pts) return b.pts - a.pts;
+    const tied = rows.filter(x => x.pts === a.pts).map(x => x.id);
+    const hm = h2hStats(tied);
+    if (hm[b.id].pts !== hm[a.id].pts) return hm[b.id].pts - hm[a.id].pts;
+    if (hm[b.id].gd !== hm[a.id].gd) return hm[b.id].gd - hm[a.id].gd;
+    if (rules.useGoalAvg) { if (Math.abs(b.ga - a.ga) > 0.0001) return b.ga - a.ga; }
+    else if (b.gd !== a.gd) return b.gd - a.gd;
+    if (b.gf !== a.gf) return b.gf - a.gf;
+    return STATE.teams[b.id].elo - STATE.teams[a.id].elo;
+  });
+  return rows;
+}
+
+function allLeagueMatchesPlayed() {
+  const s = STATE.season;
+  return !s || !s.leagues.length || s.leagues.every(lg => lg.zones.every(z => z.rounds.every(r => r.matches.every(m => m.played))));
+}
+
+function checkPostMatchProgressions() {
+  const s = STATE.season;
+  if (!s || s.warPause || s.finished) return;
+  if (s.fifaCup) advanceCupIfReady(s.fifaCup);
+  if (s.leagueCup) advanceCupIfReady(s.leagueCup);
+
+  if (s.leagues.length && allLeagueMatchesPlayed() && !s.postLeagueBuilt) {
+    s.postLeagueBuilt = true;
+    const ms = getSeasonMilestones(STATE.year);
+    const d1 = s.leagues.find(l => l.code === 'D1');
+    if (d1) {
+      const st = computeStandings(d1.zones[0]);
+      if (st.length >= 2) {
+        const tiedTop = st.filter(r => r.pts === st[0].pts);
+        if (tiedTop.length === 2) {
+          s.d1Tiebreaker = makeMatchObj(tiedTop[0].id, tiedTop[1].id, {
+            comp: 'DESEMPATE D1', roundName: 'Final Desempate Título D1',
+            date: ms.d1TiebreakerDate, neutral: true, kFactor: 40, knockout: true, allowET: true
+          });
+          STATE.bulletin.unshift({ year: STATE.year, text: `⚖️ Igualdad en D1 (${st[0].pts} pts): ${getTeamName(tiedTop[0].id, STATE.year)} vs ${getTeamName(tiedTop[1].id, STATE.year)} juegan Desempate el ${fmtDate(ms.d1TiebreakerDate)}.` });
+        }
+      }
+    }
+    if (s.schema && s.schema.playoffs) {
+      const poSfDate = addDays(ms.leagueEnd, 4);
+      s.playoffs = [];
+      s.leagues.forEach(lg => {
+        if (lg.up <= 0) return;
+        const autoUp = lg.up - 1;
+        lg.zones.forEach((z, zIdx) => {
+          const cands = computeStandings(z).slice(autoUp, autoUp + 4).map(r => r.id);
+          if (cands.length === 4) {
+            s.playoffs.push({
+              divCode: lg.code, divName: lg.name, zoneIdx: zIdx,
+              sf1: makeMatchObj(cands[0], cands[3], { comp: 'PLAYOFF', divCode: lg.code, roundName: `Playoff ${lg.code} SF1`, date: poSfDate, kFactor: 30, knockout: true, allowET: true }),
+              sf2: makeMatchObj(cands[1], cands[2], { comp: 'PLAYOFF', divCode: lg.code, roundName: `Playoff ${lg.code} SF2`, date: poSfDate, kFactor: 30, knockout: true, allowET: true }),
+              final: null, winner: null
+            });
+          }
+        });
+      });
+    }
+  }
+  if (s.playoffs) {
+    const poFinDate = addDays(getSeasonMilestones(STATE.year).leagueEnd, 8);
+    s.playoffs.forEach(po => {
+      if (!po.final && po.sf1.played && po.sf2.played) {
+        po.final = makeMatchObj(po.sf1.winner, po.sf2.winner, {
+          comp: 'PLAYOFF', divCode: po.divCode, roundName: `Final Playoff ${po.divCode}`,
+          date: poFinDate, neutral: true, kFactor: 35, knockout: true, allowET: true
+        });
+      }
+      if (po.final && po.final.played) po.winner = po.final.winner;
+    });
+  }
+}
+
+// =========================================================================
+// 8. INICIO Y CIERRE DE TEMPORADA
+// =========================================================================
+function startSeason(year) {
+  STATE.year = year;
+  STATE.drawSessions = {};
+  Object.values(STATE.players).forEach(p => p.seasonGoals = 0);
+
+  if (isWarPause(year)) {
+    STATE.bulletin.unshift({ year, text: `🕊️ Temporada ${year} pausada por Guerra Mundial.` });
+    STATE.season = { year, warPause: true, rules: getIFAB(year), schema: null, leagues: [], fifaCup: null, leagueCup: null, d1Tiebreaker: null, playoffs: [], postLeagueBuilt: true, finished: false, rescheduleLog: [] };
+    return;
+  }
+
+  if (year === 1946) {
+    Object.values(STATE.teams).forEach(t => { t.elo = Math.round(t.elo * 0.90 + 1500 * 0.10); });
+    STATE.bulletin.unshift({ year, text: 'Reanudación tras la Segunda Guerra Mundial (regresión generacional de Elo del 10%).' });
+  }
+
+  if (year >= 2027) {
+    Object.values(STATE.teams).forEach(t => {
+      if (t.nonFifa || (t.endYear && year > t.endYear) || year < t.affil) return;
+      if (!getAbsence(t.id, year)) {
+        const r = Math.random();
+        if (r < 0.005) {
+          const dur = randInt(1, 3);
+          STATE.customAbsences.push({ id: t.id, from: year, to: year + dur - 1, type: 'S', reason: 'Suspensión FIFA dinámica' });
+          STATE.bulletin.unshift({ year, text: `🚫 ${t.flag} ${getTeamName(t.id, year)} suspendida por FIFA (${dur} año/s).` });
+        } else if (r < 0.0085) {
+          STATE.customAbsences.push({ id: t.id, from: year, to: year, type: 'W', reason: 'Retiro voluntario federativo' });
+          STATE.bulletin.unshift({ year, text: `🏳️ ${t.flag} ${getTeamName(t.id, year)} se retira voluntariamente.` });
+        }
+      }
+      if (Math.random() < 0.015) {
+        const dur = randInt(4, 6), peak = randInt(55, 125);
+        STATE.dynamicGolden.push({ id: t.id, from: year, to: year + dur, peak, label: `Generación Dorada ${year}` });
+        STATE.bulletin.unshift({ year, text: `✨ Surge Generación Dorada en ${t.flag} ${getTeamName(t.id, year)} (+${peak} Elo).` });
+      }
+    });
+  } else if (STATE.config.chaosGolden && Math.random() < 0.18) {
+    const pool = Object.values(STATE.teams).filter(t => !t.nonFifa && year >= t.affil && (!t.endYear || year <= t.endYear));
+    if (pool.length) {
+      const pick = pool[randInt(0, pool.length - 1)];
+      const dur = randInt(3, 5), peak = randInt(55, 110);
+      STATE.dynamicGolden.push({ id: pick.id, from: year, to: year + dur, peak, label: `Camada Sorpresa ${year}` });
+      STATE.bulletin.unshift({ year, text: `✨ [Caos] Camada sorpresa en ${pick.flag} ${getTeamName(pick.id, year)} (+${peak} Elo).` });
+    }
+  }
+
+  Object.values(STATE.teams).forEach(t => {
+    if (t.endYear && year === t.endYear + 1 && t.successor && STATE.teams[t.successor]) {
+      const suc = STATE.teams[t.successor];
+      if (!suc.div && t.div) {
+        suc.div = t.div;
+        STATE.bulletin.unshift({ year, text: `🏛️ ${t.flag} ${t.name} se disuelve; ${suc.flag} ${suc.name} hereda su plaza en ${t.div}.` });
+      }
+      t.div = null;
+    } else if (t.endYear && year > t.endYear) t.div = null;
+  });
+
+  const activeFifa = [], activeNonFifa = [];
+  Object.values(STATE.teams).forEach(t => {
+    if (year < t.affil || (t.endYear && year > t.endYear)) return;
+    const abs = getAbsence(t.id, year);
+    if (abs) {
+      t.absentYears++; t.absentType = abs.type;
+      const decay = abs.type === 'S' ? 0.02 : 0.01;
+      t.elo = Math.round(t.elo * (1 - decay) + 1450 * decay);
+      return;
+    }
+    if (t.absentYears > 0 && !t.nonFifa) {
+      const yrs = t.absentYears, typ = t.absentType;
+      const drop = typ === 'S' ? (yrs === 1 ? 2 : yrs === 2 ? 3 : 99) : (yrs === 1 ? 1 : yrs <= 3 ? 2 : yrs === 4 ? 3 : 99);
+      if (typ === 'S') t.forcePrelim = true;
+      if (t.div) t.div = drop >= 99 ? 'D6' : `D${Math.min(6, divRank(t.div) + drop)}`;
+      t.absentYears = 0; t.absentType = null;
+    }
+    if (t.nonFifa) activeNonFifa.push(t.id);
+    else activeFifa.push(t.id);
+  });
+
+  const schema = getPyramidSchema(year, activeFifa.length);
+  const leagues = [];
+  if (schema) {
+    const maxCode = schema.divs[schema.divs.length - 1].code;
+    const maxNum = divRank(maxCode);
+    activeFifa.forEach(id => {
+      const t = STATE.teams[id];
+      if (!t.div || divRank(t.div) > maxNum) t.div = maxCode;
+    });
+    const buckets = {};
+    schema.divs.forEach(d => buckets[d.code] = []);
+    activeFifa.forEach(id => buckets[STATE.teams[id].div].push(id));
+    for (let i = 0; i < schema.divs.length; i++) {
+      const d = schema.divs[i], totalCap = d.cap * d.zones;
+      buckets[d.code].sort((a, b) => STATE.teams[b].elo - STATE.teams[a].elo);
+      if (i < schema.divs.length - 1) {
+        const nextC = schema.divs[i + 1].code;
+        while (buckets[d.code].length > totalCap) buckets[nextC].unshift(buckets[d.code].pop());
+        while (buckets[d.code].length < totalCap && buckets[nextC].length > 0) {
+          buckets[nextC].sort((a, b) => STATE.teams[b].elo - STATE.teams[a].elo);
+          buckets[d.code].push(buckets[nextC].shift());
+        }
+      }
+      buckets[d.code].forEach(id => STATE.teams[id].div = d.code);
+    }
+    schema.divs.forEach(d => {
+      const ids = buckets[d.code], zones = [];
+      if (d.zones === 1) {
+        zones.push({ name: d.name, teams: ids, rounds: generateDoubleRoundRobin(ids, d.name, d.code, 0) });
+      } else {
+        const zB = Array.from({ length: d.zones }, () => []);
+        ids.forEach(id => zB[assignGeographicZone(id, d.zones)].push(id));
+        const target = Math.ceil(ids.length / d.zones);
+        for (let z = 0; z < d.zones; z++) {
+          let g = 0;
+          while (zB[z].length > target && g < 100) {
+            g++;
+            const sm = zB.reduce((best, cur, idx) => cur.length < zB[best].length ? idx : best, 0);
+            zB[sm].push(zB[z].pop());
+          }
+        }
+        const zNames = d.zones === 2 ? ['Zona Occidente', 'Zona Oriente'] : ['Zona Europa', 'Zona Américas', 'Zona África', 'Zona Asia-Oceanía'];
+        zB.forEach((zIds, zIdx) => {
+          zIds.forEach(id => STATE.teams[id].zone = zIdx);
+          zones.push({ name: zNames[zIdx], teams: zIds, rounds: generateDoubleRoundRobin(zIds, `${d.name} · ${zNames[zIdx]}`, d.code, zIdx) });
+        });
+      }
+      leagues.push({ ...d, zones });
+    });
+    const d1 = leagues.find(l => l.code === 'D1');
+    if (d1) d1.zones[0].teams.forEach(id => STATE.teams[id].d1Seasons++);
+  }
+
+  const fifaCup = createFifaCup(year, activeFifa, activeNonFifa);
+  const proIds = activeFifa.filter(id => ['D1', 'D2', 'D3'].includes(STATE.teams[id].div));
+  const leagueCup = createLeagueCup(year, proIds);
+  activeFifa.forEach(id => STATE.teams[id].forcePrelim = false);
+
+  STATE.season = {
+    year, warPause: false, rules: getIFAB(year), schema, leagues,
+    fifaCup, leagueCup, d1Tiebreaker: null, playoffs: [], postLeagueBuilt: false, finished: false, rescheduleLog: []
+  };
+  if (fifaCup && fifaCup.rounds[0]?.matches.length) autoRescheduleLeagueConflicts(fifaCup.rounds[0].matches, `Conflicto con ${fifaCup.rounds[0].name} Copa FIFA`, STATE.season);
+  if (leagueCup && leagueCup.rounds[0]?.matches.length) autoRescheduleLeagueConflicts(leagueCup.rounds[0].matches, `Conflicto con ${leagueCup.rounds[0].name} Copa Liga`, STATE.season);
+  SELECTED_CUP_ROUND = 0; SELECTED_LC_ROUND = 0;
+}
+
+function isSeasonComplete() {
+  const s = STATE.season;
+  if (!s) return false;
+  if (s.warPause) return true;
+  if (!allLeagueMatchesPlayed()) return false;
+  if (s.d1Tiebreaker && !s.d1Tiebreaker.played) return false;
+  if (s.playoffs && s.playoffs.some(po => !po.winner)) return false;
+  if (s.fifaCup && !s.fifaCup.champion) return false;
+  if (s.leagueCup && !s.leagueCup.champion) return false;
+  return true;
+}
+
+function finalizeSeasonAndAdvance() {
+  const s = STATE.season;
+  if (!s) return;
+  ensureArchiveFields();
+  if (s.warPause) {
+    STATE.history.unshift({ year: s.year, warPause: true });
+    STATE.seasonArchives[s.year] = { year: s.year, warPause: true, rules: s.rules };
+    startSeason(s.year + 1);
+    scheduleAutoSave();
+    return;
+  }
+
+  let d1Champ = null, d1Runner = null;
+  const savedTables = [];
+  if (s.leagues.length) {
+    const nextDivMap = {};
+    s.leagues.forEach((lg, idx) => {
+      const upCode = idx > 0 ? s.leagues[idx - 1].code : null;
+      const downCode = idx < s.leagues.length - 1 ? s.leagues[idx + 1].code : null;
+      const savedZones = [];
+      lg.zones.forEach((z, zIdx) => {
+        const st = computeStandings(z);
+        if (lg.code === 'D1' && st.length >= 2) {
+          if (s.d1Tiebreaker && s.d1Tiebreaker.played) {
+            d1Champ = s.d1Tiebreaker.winner;
+            d1Runner = s.d1Tiebreaker.h === d1Champ ? s.d1Tiebreaker.a : s.d1Tiebreaker.h;
+          } else { d1Champ = st[0].id; d1Runner = st[1].id; }
+          STATE.teams[d1Champ].titles.d1++;
+        }
+        const po = (s.playoffs || []).find(p => p.divCode === lg.code && p.zoneIdx === zIdx);
+        const autoUp = (lg.up > 0 && po) ? lg.up - 1 : lg.up;
+        const promoted = new Set(st.slice(0, autoUp).map(r => r.id));
+        if (po && po.winner) promoted.add(po.winner);
+        const relegated = new Set(lg.down > 0 ? st.slice(-lg.down).map(r => r.id) : []);
+
+        savedZones.push({
+          name: z.name,
+          rows: st.map((r, pos) => ({
+            id: r.id, pj: r.pj, pg: r.pg, pe: r.pe, pp: r.pp, gf: r.gf, gc: r.gc, gd: r.gd, pts: r.pts,
+            tag: (lg.code === 'D1' && r.id === d1Champ) ? 'C' : (upCode && promoted.has(r.id)) ? 'P' : (downCode && relegated.has(r.id)) ? 'R' : (po && pos >= autoUp && pos < autoUp + 4) ? 'PO' : ''
+          }))
+        });
+        st.forEach(r => {
+          if (upCode && promoted.has(r.id)) nextDivMap[r.id] = upCode;
+          else if (downCode && relegated.has(r.id)) nextDivMap[r.id] = downCode;
+          else nextDivMap[r.id] = lg.code;
+        });
+      });
+      savedTables.push({ code: lg.code, name: lg.name, zones: savedZones });
+    });
+    Object.entries(nextDivMap).forEach(([id, div]) => { STATE.teams[id].div = div; });
+  }
+
+  const activeP = Object.values(STATE.players).filter(p => s.year >= p.from && s.year <= p.to && p.seasonGoals > 0)
+    .sort((a, b) => b.seasonGoals - a.seasonGoals || b.rating - a.rating);
+  const topScorer = activeP[0] || null;
+
+  let bestBallon = null, bestSc = -1;
+  Object.values(STATE.players).forEach(p => {
+    if (s.year < p.from || s.year > p.to) return;
+    let sc = p.rating + p.seasonGoals * 2.4 + (p.teamId === d1Champ ? 14 : 0) + (s.fifaCup && p.teamId === s.fifaCup.champion ? 12 : 0) + (p.isReal ? 5 : 0);
+    if (sc > bestSc) { bestSc = sc; bestBallon = p; }
+  });
+  if (bestBallon) STATE.ballonDor.unshift({ year: s.year, player: bestBallon.name, isReal: bestBallon.isReal, teamId: bestBallon.teamId, goals: bestBallon.seasonGoals });
+
+  Object.values(STATE.teams).forEach(t => {
+    t.elo = Math.round(t.elo * 0.96 + t.baseElo * 0.04);
+    t.form = Math.round(t.form * 0.5);
+  });
+
+  STATE.history.unshift({
+    year: s.year, warPause: false, d1Champ, d1Runner,
+    fifaCupChamp: s.fifaCup ? s.fifaCup.champion : null,
+    leagueCupChamp: s.leagueCup ? s.leagueCup.champion : null,
+    topScorer: topScorer ? `${topScorer.name} (${topScorer.seasonGoals})` : '—',
+    ballonDor: bestBallon ? `${bestBallon.name}${bestBallon.isReal ? ' ★' : ''}` : '—'
+  });
+
+  STATE.seasonArchives[s.year] = {
+    year: s.year, warPause: false, useGoalAvg: s.rules.useGoalAvg,
+    d1Champ, d1Runner,
+    fifaCupChamp: s.fifaCup ? s.fifaCup.champion : null,
+    leagueCupChamp: s.leagueCup ? s.leagueCup.champion : null,
+    topScorer: topScorer ? `${topScorer.name} (${topScorer.seasonGoals})` : '—',
+    ballonDor: bestBallon ? `${bestBallon.name}${bestBallon.isReal ? ' ★' : ''}` : '—',
+    tables: savedTables
+  };
+
+  s.finished = true;
+  startSeason(s.year + 1);
+  scheduleAutoSave();
+}
+
+// =========================================================================
+// 9. CONTROLES DE SORTEO, REPLAYS, AVANCE CRONOLÓGICO Y VIVO
+// =========================================================================
+function getPendingDraws() {
+  const s = STATE.season;
+  if (!s || s.warPause) return [];
+  const list = [];
+  if (s.fifaCup) s.fifaCup.rounds.forEach((r, i) => { if (r.pendingDraw) list.push({ key: `FIFA_${i}`, comp: 'COPA FIFA', cup: s.fifaCup, idx: i, round: r }); });
+  if (s.leagueCup) s.leagueCup.rounds.forEach((r, i) => { if (r.pendingDraw) list.push({ key: `LC_${i}`, comp: 'COPA DE LA LIGA', cup: s.leagueCup, idx: i, round: r }); });
+  return list;
+}
+
+function getPendingReplays() {
+  const s = STATE.season;
+  if (!s || s.warPause) return [];
+  const list = [];
+  [s.fifaCup, s.leagueCup].forEach(cup => {
+    if (!cup) return;
+    cup.rounds.forEach(r => r.matches.forEach(m => { if (!m.played && m.replayNum > 0) list.push(m); }));
+  });
+  return list;
+}
+
+function ensureDrawSession(item) {
+  if (!STATE.drawSessions[item.key]) {
+    STATE.drawSessions[item.key] = {
+      key: item.key, comp: item.comp, idx: item.idx, roundName: item.round.name,
+      balls: shuffle(item.round.drawPool).map((id, i) => ({ num: i + 1, id })),
+      drawnHome: null, pairs: [], hideNames: false, opts: item.round.drawOpts || {}
+    };
+  }
+  return STATE.drawSessions[item.key];
+}
+
+window.openDrawRoom = (key) => { SELECTED_DRAW_KEY = key; ACTIVE_TAB = 'sorteos'; render(); };
+window.drawOneBall = (key) => {
+  const item = getPendingDraws().find(x => x.key === key);
+  if (!item) return;
+  const sess = ensureDrawSession(item);
+  if (!sess.balls.length) return;
+  const ball = sess.balls.splice(randInt(0, sess.balls.length - 1), 1)[0];
+  if (!sess.drawnHome) sess.drawnHome = ball;
+  else {
+    let h = sess.drawnHome.id, a = ball.id, numH = sess.drawnHome.num, numA = ball.num, david = false;
+    if (sess.comp === 'COPA FIFA' && STATE.config.davidRule && !sess.opts.neutral) {
+      if (divRank(STATE.teams[a].div) - divRank(STATE.teams[h].div) >= 2) { [h, a] = [a, h]; [numH, numA] = [numA, numH]; david = true; }
+    }
+    sess.pairs.push({ h, a, numH, numA, david });
+    sess.drawnHome = null;
+  }
+  if (!sess.balls.length && DRAW_TIMER) { clearInterval(DRAW_TIMER); DRAW_TIMER = null; }
+  render();
+};
+window.drawOnePair = (key) => {
+  window.drawOneBall(key);
+  const item = getPendingDraws().find(x => x.key === key);
+  if (item && ensureDrawSession(item).drawnHome) window.drawOneBall(key);
+};
+window.toggleAutoDraw = (key) => {
+  if (DRAW_TIMER) { clearInterval(DRAW_TIMER); DRAW_TIMER = null; render(); return; }
+  DRAW_TIMER = setInterval(() => {
+    const item = getPendingDraws().find(x => x.key === key);
+    if (!item || !ensureDrawSession(item).balls.length) { clearInterval(DRAW_TIMER); DRAW_TIMER = null; render(); return; }
+    window.drawOneBall(key);
+  }, 350);
+  render();
+};
+window.finishDrawRemaining = (key) => {
+  if (DRAW_TIMER) { clearInterval(DRAW_TIMER); DRAW_TIMER = null; }
+  const item = getPendingDraws().find(x => x.key === key);
+  if (!item) return;
+  const sess = ensureDrawSession(item);
+  let g = 0;
+  while (sess.balls.length > 0 && g < 300) { g++; window.drawOneBall(key); }
+};
+window.confirmDrawBracket = (key) => {
+  if (DRAW_TIMER) { clearInterval(DRAW_TIMER); DRAW_TIMER = null; }
+  const item = getPendingDraws().find(x => x.key === key);
+  if (!item) return;
+  const sess = ensureDrawSession(item);
+  if (sess.balls.length > 0) return;
+  item.round.matches = sess.pairs.map(p => sess.opts.twoLeg
+    ? makeMatchObj(p.h, p.a, { ...sess.opts, comp: sess.comp, roundName: `${sess.roundName} (Ida)`, knockout: false, twoLeg: true, leg: 1 })
+    : makeMatchObj(p.h, p.a, { ...sess.opts, comp: sess.comp, roundName: sess.roundName, david: p.david, knockout: true })
+  );
+  item.round.pendingDraw = false;
+  delete STATE.drawSessions[key];
+  autoRescheduleLeagueConflicts(item.round.matches, `Conflicto con ${sess.roundName} ${sess.comp}`);
+  scheduleAutoSave();
+  toast(`✅ Cuadro confirmado: ${sess.comp} · ${sess.roundName}`);
+  ACTIVE_TAB = sess.comp === 'COPA FIFA' ? 'copa_fifa' : 'copa_liga';
+  render();
+};
+window.instantDrawRound = (key, silent = false) => {
+  if (DRAW_TIMER) { clearInterval(DRAW_TIMER); DRAW_TIMER = null; }
+  const item = getPendingDraws().find(x => x.key === key);
+  if (!item) return;
+  item.round.matches = pairTeamsForCup(item.round.drawPool, item.comp, item.round.name, item.round.drawOpts || {});
+  item.round.pendingDraw = false;
+  delete STATE.drawSessions[key];
+  autoRescheduleLeagueConflicts(item.round.matches, `Conflicto con ${item.round.name} ${item.comp}`, silent ? STATE.season : null);
+  if (!silent) { scheduleAutoSave(); toast(`⚡ Sorteo instantáneo: ${item.comp} · ${item.round.name}`); render(); }
+};
+window.reopenRoundInDrawRoom = (ck, idx) => {
+  const cup = ck === 'FIFA' ? STATE.season.fifaCup : STATE.season.leagueCup;
+  if (!cup || !cup.rounds[idx] || cup.rounds[idx].matches.some(m => m.played)) return;
+  const r = cup.rounds[idx];
+  r.drawPool = []; r.matches.forEach(m => { r.drawPool.push(m.h, m.a); });
+  r.matches = []; r.pendingDraw = true;
+  const key = `${ck}_${idx}`;
+  delete STATE.drawSessions[key];
+  SELECTED_DRAW_KEY = key; ACTIVE_TAB = 'sorteos';
+  toast('🔄 Ronda re-abierta en Sala de Sorteos', 'warn');
+  render();
+};
+
+function findMatchByUid(uid) {
+  return getAllSeasonMatches(STATE.season).find(m => m.uid === uid) || null;
+}
+
+window.simSingleMatch = (uid) => {
+  const m = findMatchByUid(uid);
+  if (!m || m.played) return;
+  resolveMatch(m);
+  scheduleAutoSave();
+  render();
+};
+window.simAllReplays = () => {
+  const reps = getPendingReplays();
+  if (!reps.length) return;
+  reps.forEach(resolveMatch);
+  scheduleAutoSave();
+  toast(`🔁 ${reps.length} Replay(s) simulados`);
+  render();
+};
+
+function getNextCalendarDate() {
+  const s = STATE.season;
+  if (!s || s.warPause) return null;
+  const pend = getAllSeasonMatches(s).filter(m => !m.played);
+  if (!pend.length) return null;
+  let minD = pend[0].date;
+  for (let i = 1; i < pend.length; i++) if (pend[i].date < minD) minD = pend[i].date;
+  return minD;
+}
+
+window.playCalendarDate = (targetIso) => {
+  const s = STATE.season;
+  if (!s) return;
+  if (s.warPause || isSeasonComplete()) { finalizeSeasonAndAdvance(); render(); return; }
+  const dueDraw = getPendingDraws().find(d => (d.round.date || '') <= targetIso);
+  if (dueDraw) {
+    SELECTED_DRAW_KEY = dueDraw.key; ACTIVE_TAB = 'sorteos';
+    toast(`🎱 ${dueDraw.comp} (${dueDraw.round.name}) requiere sorteo`, 'warn');
+    render(); return;
+  }
+  const list = getAllSeasonMatches(s).filter(m => !m.played && m.date === targetIso);
+  if (!list.length) return;
+  list.forEach(resolveMatch);
+  scheduleAutoSave();
+  toast(`📅 ${fmtDate(targetIso)}: ${list.length} partido(s) simulados`);
+  render();
+};
+
+window.playNextCalendarDay = () => {
+  const s = STATE.season;
+  if (!s) return;
+  if (s.warPause || isSeasonComplete()) { finalizeSeasonAndAdvance(); render(); return; }
+  const nextD = getNextCalendarDate();
+  if (!nextD) {
+    const draws = getPendingDraws();
+    if (draws.length) {
+      SELECTED_DRAW_KEY = draws[0].key; ACTIVE_TAB = 'sorteos';
+      toast(`🎱 ${draws[0].comp} (${draws[0].round.name}) requiere sorteo`, 'warn');
+      render(); return;
+    }
+    finalizeSeasonAndAdvance(); render(); return;
+  }
+  window.playCalendarDate(nextD);
+};
+
+function finishCurrentSeasonSilent() {
+  const s = STATE.season;
+  if (!s) return;
+  if (s.warPause) { finalizeSeasonAndAdvance(); return; }
+  let g = 0;
+  while (!isSeasonComplete() && g < 120) {
+    g++;
+    getAllSeasonMatches(s).forEach(m => { if (!m.played) resolveMatch(m); });
+    for (const [ck, cup] of [['FIFA', s.fifaCup], ['LC', s.leagueCup]]) {
+      if (cup && !cup.champion) {
+        const idx = cup.rounds.length - 1;
+        if (cup.rounds[idx].pendingDraw) window.instantDrawRound(`${ck}_${idx}`, true);
+        cup.rounds[idx].matches.forEach(m => { if (!m.played) resolveMatch(m); });
+      }
+    }
+  }
+  finalizeSeasonAndAdvance();
+}
+
+window.finishSeason = () => {
+  const y = STATE.year;
+  finishCurrentSeasonSilent();
+  toast(`⏩ Temporada ${y} finalizada. Bienvenido a ${STATE.year}.`);
+  render();
+};
+window.jumpYears = (n) => {
+  const startY = STATE.year;
+  for (let i = 0; i < n; i++) finishCurrentSeasonSilent();
+  toast(`⏩ Salto completado: ${startY} → ${STATE.year}`);
+  render();
+};
+
+// Centro de Partido en Vivo
+window.openLiveMatch = (uid) => {
+  const m = findMatchByUid(uid);
+  if (!m) return;
+  if (LIVE_TIMER) { clearInterval(LIVE_TIMER); LIVE_TIMER = null; }
+  if (m.played) {
+    LIVE_CTX = { m, res: m, min: m.et ? 120 : 90, maxMin: m.et ? 120 : 90, speed: 0, done: true };
+  } else {
+    const res = simulateMatchData(m);
+    LIVE_CTX = { m, res, min: 0, maxMin: res.et ? 120 : 90, speed: 1, done: false };
+    startLiveTicker();
+  }
+  $('liveModal').classList.add('open');
+  renderLiveModal();
+};
+function startLiveTicker() {
+  if (LIVE_TIMER) clearInterval(LIVE_TIMER);
+  if (!LIVE_CTX || LIVE_CTX.done || LIVE_CTX.speed === 0) return;
+  LIVE_TIMER = setInterval(() => {
+    if (!LIVE_CTX) return;
+    LIVE_CTX.min = Math.min(LIVE_CTX.maxMin, LIVE_CTX.min + (LIVE_CTX.speed === 5 ? 4 : 1));
+    if (LIVE_CTX.min >= LIVE_CTX.maxMin) {
+      LIVE_CTX.done = true; clearInterval(LIVE_TIMER); LIVE_TIMER = null;
+      if (!LIVE_CTX.m.played) { applyMatchResult(LIVE_CTX.m, LIVE_CTX.res); scheduleAutoSave(); }
+      render();
+    }
+    renderLiveModal();
+  }, LIVE_CTX.speed === 5 ? 90 : 180);
+}
+window.setLiveSpeed = (sp) => {
+  if (!LIVE_CTX || LIVE_CTX.done) return;
+  LIVE_CTX.speed = sp;
+  if (sp === 0 && LIVE_TIMER) { clearInterval(LIVE_TIMER); LIVE_TIMER = null; } else startLiveTicker();
+  renderLiveModal();
+};
+window.finishLiveInstant = () => {
+  if (!LIVE_CTX) return;
+  if (LIVE_TIMER) { clearInterval(LIVE_TIMER); LIVE_TIMER = null; }
+  LIVE_CTX.min = LIVE_CTX.maxMin; LIVE_CTX.done = true;
+  if (!LIVE_CTX.m.played) { applyMatchResult(LIVE_CTX.m, LIVE_CTX.res); scheduleAutoSave(); }
+  renderLiveModal(); render();
+};
+window.closeLiveModal = () => {
+  if (LIVE_TIMER) { clearInterval(LIVE_TIMER); LIVE_TIMER = null; }
+  if (LIVE_CTX && !LIVE_CTX.done && !LIVE_CTX.m.played) {
+    applyMatchResult(LIVE_CTX.m, LIVE_CTX.res); scheduleAutoSave(); render();
+  }
+  LIVE_CTX = null;
+  $('liveModal').classList.remove('open');
+};
+
+function renderLiveModal() {
+  if (!LIVE_CTX) return;
+  const { m, res, min, speed, done } = LIVE_CTX;
+  const th = STATE.teams[m.h], ta = STATE.teams[m.a];
+  const vis = res.events.filter(e => e.min <= min);
+  let curH = 0, curA = 0;
+  vis.forEach(e => { if (e.type === 'goal') { if (e.side === 'h') curH++; else curA++; } });
+
+  $('liveModalBody').innerHTML = `
+    <div class="flex-between" style="margin-bottom:10px">
+      <div>
+        <span class="badge badge-blue">${esc(m.comp)} · ${esc(m.roundName)}${m.replayNum > 0 ? ` · REPLAY #${m.replayNum}` : ''}</span>
+        <span class="muted" style="font-size:11px;margin-left:6px">📅 ${fmtDate(m.date)} · Árbitro: ${esc(m.ref)}</span>
+      </div>
+      <button class="btn-sm" onclick="window.closeLiveModal()">✕ Cerrar</button>
+    </div>
+    <div class="panel" style="text-align:center;margin-bottom:12px">
+      <div class="muted" style="font-size:12px;font-weight:800;margin-bottom:6px">${done ? 'FINAL DEL PARTIDO' : `EN VIVO · MINUTO ${min}'`}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <div style="flex:1;text-align:right"><div style="font-size:26px">${th.flag}</div><div style="font-weight:900">${esc(getTeamName(m.h, STATE.year))}</div></div>
+        <div style="font-size:30px;font-weight:900;padding:6px 16px;background:#070c18;border:1px solid var(--border);border-radius:12px">${curH} - ${curA}</div>
+        <div style="flex:1;text-align:left"><div style="font-size:26px">${ta.flag}</div><div style="font-weight:900">${esc(getTeamName(m.a, STATE.year))}</div></div>
+      </div>
+      ${done && res.pens ? `<div class="text-gold" style="font-weight:800;margin-top:6px">🥅 Penales: ${res.pens.h} - ${res.pens.a}</div>` : ''}
+      ${done && res.needsReplay ? `<div class="text-gold" style="font-weight:800;margin-top:6px">🔁 Empate → Se generó Replay #${m.replayNum + 1} con localía invertida</div>` : ''}
+      ${done && res.coinToss ? `<div class="text-gold" style="font-weight:800;margin-top:6px">🪙 Definido por moneda al aire</div>` : ''}
+    </div>
+    ${!done ? `
+      <div class="flex-wrap" style="justify-content:center;margin-bottom:12px">
+        <button class="btn-sm ${speed === 0 ? 'btn-gold' : ''}" onclick="window.setLiveSpeed(0)">⏸️ Pausa</button>
+        <button class="btn-sm ${speed === 1 ? 'btn-primary' : ''}" onclick="window.setLiveSpeed(1)">▶️ 1x</button>
+        <button class="btn-sm ${speed === 5 ? 'btn-blue' : ''}" onclick="window.setLiveSpeed(5)">⏩ 5x</button>
+        <button class="btn-sm btn-purple" onclick="window.finishLiveInstant()">⚡ Final</button>
+      </div>
+    ` : ''}
+    <div class="log-list">
+      ${vis.slice().reverse().map(e => `<div class="log-item flex-between"><span><strong>${e.min}'</strong> ${esc(e.text)}</span><span>${e.side === 'h' ? th.flag : e.side === 'a' ? ta.flag : '⚖️'}</span></div>`).join('') || '<div class="muted" style="text-align:center;padding:12px">Sin incidencias aún...</div>'}
+    </div>
+  `;
+}
+
+// =========================================================================
+// 10. EXPORTACIÓN, IMPORTACIÓN, COPIAR/PEGAR Y COMISIONADO
+// =========================================================================
+function downloadFile(filename, content, mime = 'text/plain;charset=utf-8') {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
+const csvEsc = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+
+window.saveJSON = () => { downloadFile(`fifa_universo_${STATE.year}.json`, JSON.stringify(STATE), 'application/json'); toast(`💾 Exportado JSON (${STATE.year})`); };
+window.triggerLoadJSON = () => $('jsonFileInput').click();
+$('jsonFileInput').addEventListener('change', ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const p = JSON.parse(r.result);
+      if (!p.teams || !p.year) throw new Error('Inválido');
+      STATE = p; ensureArchiveFields(); rebuildIndexes(); ARCHIVE_YEAR = STATE.year;
+      scheduleAutoSave(); toast(`📂 Partida cargada (Año ${STATE.year})`); render();
+    } catch (_) { toast('Archivo JSON inválido', 'err'); }
+  };
+  r.readAsText(f); ev.target.value = '';
+});
+
+window.copyBackupCode = () => {
+  const ta = $('backupTextBox');
+  if (!ta) return;
+  ta.value = packCompactStateForCloud();
+  ta.select();
+  try { document.execCommand('copy'); toast('📋 Código de respaldo copiado al portapapeles'); }
+  catch (_) { toast('Selecciona y copia el texto del cuadro', 'warn'); }
+};
+window.importBackupCode = () => {
+  const ta = $('backupTextBox');
+  if (!ta || !ta.value.trim()) { toast('Pega primero un código de respaldo', 'warn'); return; }
+  try {
+    const p = JSON.parse(ta.value.trim());
+    if (!p.teams || !p.year) throw new Error('Inválido');
+    STATE = p; ensureArchiveFields(); rebuildIndexes(); ARCHIVE_YEAR = STATE.year;
+    scheduleAutoSave(); toast(`📂 Respaldo restaurado (Año ${STATE.year})`); render();
+  } catch (_) { toast('Código de respaldo inválido', 'err'); }
+};
+
+window.exportPalmaresCSV = () => {
+  const hdr = ['Codigo','Seleccion','Tipo','Ligas_D1','Copa_FIFA','Copa_Liga','Total','Elo'];
+  const rows = Object.values(STATE.teams).map(t => [t.id, getTeamName(t.id, STATE.year), t.type, t.titles.d1, t.titles.fifaCup, t.titles.leagueCup, t.titles.d1 + t.titles.fifaCup + t.titles.leagueCup, t.elo].map(csvEsc).join(','));
+  downloadFile(`Palmares_FIFA_${STATE.year}.csv`, [hdr.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8');
+  toast('📊 Palmarés exportado (.csv)');
+};
+
+window.exportH2HCSV = (a, b) => {
+  const pk = a < b ? `${a}|${b}` : `${b}|${a}`;
+  const list = (H2H_INDEX[pk] || []).map(i => STATE.matchArchive[i]);
+  const hdr = ['Año','Fecha','Competición','Ronda','Local','GL','GV','Visitante','Penales','Prorroga','Replay'];
+  const rows = list.map(t => [t[0], t[1], t[2], t[4], getTeamName(t[5], t[0]), t[7], t[8], getTeamName(t[6], t[0]), t[10] >= 0 ? `${t[10]}-${t[11]}` : '', t[9] ? 'Sí' : 'No', t[12] > 0 ? `#${t[12]}` : ''].map(csvEsc).join(','));
+  downloadFile(`H2H_${a}_vs_${b}.csv`, [hdr.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8');
+  toast(`📥 Exportado H2H_${a}_vs_${b}.csv`);
+};
+
+window.exportSeasonCSV = (year) => {
+  const list = (SEASON_MATCH_INDEX[year] || []).map(i => STATE.matchArchive[i]);
+  const hdr = ['Año','Fecha','Competición','Div','Ronda','Local','GL','GV','Visitante','Penales','Replay'];
+  const rows = list.map(t => [t[0], t[1], t[2], t[3], t[4], getTeamName(t[5], t[0]), t[7], t[8], getTeamName(t[6], t[0]), t[10] >= 0 ? `${t[10]}-${t[11]}` : '', t[12] > 0 ? `#${t[12]}` : ''].map(csvEsc).join(','));
+  downloadFile(`Temporada_${year}.csv`, [hdr.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8');
+  toast(`📥 Exportada Temporada ${year} (.csv)`);
+};
+
+window.confirmReset = () => {
+  openConfirm('Reiniciar Universo FIFA', 'Se perderá el progreso actual y volverás a 1904. ¿Continuar?', () => {
+    STATE = buildInitialState(); rebuildIndexes(); startSeason(1904);
+    ARCHIVE_YEAR = 1904; ACTIVE_TAB = 'resumen';
+    scheduleAutoSave(); toast('🔄 Universo reiniciado en 1904'); render();
+  });
+};
+
+window.applyManualSanction = () => {
+  const id = $('commTeam').value, type = $('commType').value, dur = parseInt($('commDur').value, 10) || 1;
+  const reason = $('commReason').value.trim() || (type === 'S' ? 'Sanción manual del Comisionado' : 'Retiro voluntario manual');
+  STATE.customAbsences.push({ id, from: STATE.year + 1, to: dur >= 99 ? 0 : STATE.year + dur, type, reason });
+  STATE.bulletin.unshift({ year: STATE.year, text: `${type === 'S' ? '🚫' : '🏳️'} Comisionado: ${STATE.teams[id].flag} ${getTeamName(id, STATE.year)} desde ${STATE.year + 1}.` });
+  scheduleAutoSave(); toast(`⚖️ Medida registrada para ${getTeamName(id, STATE.year)}`); render();
+};
+window.liftManualSanction = (id) => {
+  STATE.liftedAbsences.push({ id, year: STATE.year + 1 });
+  STATE.bulletin.unshift({ year: STATE.year, text: `✅ Comisionado levantó sanción a ${STATE.teams[id].flag} ${getTeamName(id, STATE.year)} (reingresa ${STATE.year + 1}).` });
+  scheduleAutoSave(); toast(`✅ Sanción levantada para ${getTeamName(id, STATE.year)}`); render();
+};
+
+// =========================================================================
+// 11. VISTAS DE INTERFAZ
+// =========================================================================
+function renderMatchCard(m) {
+  const th = STATE.teams[m.h], ta = STATE.teams[m.a];
+  let extra = '';
+  if (m.played) {
+    if (m.needsReplay) extra = '<span class="badge badge-gold">🔁 Replay</span>';
+    else if (m.pens) extra = `<span class="badge badge-blue">Pen ${m.pens.h}-${m.pens.a}</span>`;
+    else if (m.coinToss) extra = '<span class="badge badge-gold">🪙 Moneda</span>';
+    else if (m.et) extra = '<span class="badge badge-blue">Prórroga</span>';
+  }
+  return `
+    <div class="match-card">
+      <div class="match-row">
+        <div class="team-side" style="cursor:pointer" onclick="window.openTeamFixture('${m.h}')"><span>${th.flag}</span><span class="team-name">${esc(getTeamName(m.h, STATE.year))}</span></div>
+        <div class="score-box">${m.played ? `${m.hg} - ${m.ag}` : 'vs'}</div>
+        <div class="team-side away" style="cursor:pointer" onclick="window.openTeamFixture('${m.a}')"><span class="team-name">${esc(getTeamName(m.a, STATE.year))}</span><span>${ta.flag}</span></div>
+      </div>
+      <div class="match-meta">
+        <span>📅 <strong>${fmtDateShort(m.date)}</strong> · ${esc(m.roundName)}${m.replayNum > 0 ? ` · <strong class="text-gold">Replay #${m.replayNum}</strong>` : ''}${m.david ? ' · ⚔️ David' : ''}${m.postponed ? ' · <span class="badge badge-gold">🔄 Postergado</span>' : ''}</span>
+        <div class="flex-wrap" style="gap:4px">
+          ${extra}
+          <button class="btn-sm" onclick="window.jumpToH2H('${m.h}','${m.a}')">⚔️ H2H</button>
+          ${!m.played ? `<button class="btn-sm btn-primary" onclick="window.openLiveMatch('${m.uid}')">▶️ Vivo</button><button class="btn-sm" onclick="window.simSingleMatch('${m.uid}')">⚡</button>` : `<button class="btn-sm" onclick="window.openLiveMatch('${m.uid}')">📋</button>`}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderReplaysBanner() {
+  const reps = getPendingReplays();
+  if (!reps.length) return '';
+  return `
+    <div class="panel panel-gold">
+      <div class="flex-between" style="margin-bottom:8px">
+        <div><strong class="text-gold">🔁 Replays Pendientes (${reps.length})</strong><div class="muted" style="font-size:11.5px">Localía invertida automáticamente.</div></div>
+        <button class="btn-gold btn-sm" onclick="window.simAllReplays()">🔁 Simular Replays (${reps.length})</button>
+      </div>
+      <div class="grid g2">${reps.map(renderMatchCard).join('')}</div>
+    </div>
+  `;
+}
+
+function renderCupGrouped(matches) {
+  const parents = matches.filter(m => !m.parentUid);
+  const byP = {};
+  matches.forEach(m => { if (m.parentUid) (byP[m.parentUid] = byP[m.parentUid] || []).push(m); });
+  const tree = m => `<div>${renderMatchCard(m)}${(byP[m.uid] || []).map(k => `<div class="replay-child">${tree(k)}</div>`).join('')}</div>`;
+  return parents.map(tree).join('');
+}
+
+function renderResumen() {
+  const s = STATE.season, rules = s.rules;
+  const activeFifa = Object.values(STATE.teams).filter(t => !t.nonFifa && STATE.year >= t.affil && (!t.endYear || STATE.year <= t.endYear) && !getAbsence(t.id, STATE.year)).length;
+  const activeNon = Object.values(STATE.teams).filter(t => t.nonFifa && STATE.year >= t.affil && (!t.endYear || STATE.year <= t.endYear)).length;
+  const draws = getPendingDraws();
+  return `
+    ${renderReplaysBanner()}
+    ${draws.length ? `<div class="panel panel-gold flex-between"><div><strong class="text-gold">🎱 ${draws.length} ronda(s) esperando Sorteo Bola por Bola</strong><div class="muted" style="font-size:12px">${draws.map(d => `${d.comp} (${d.round.name})`).join(' · ')}</div></div><button class="btn-gold" onclick="window.openDrawRoom('${draws[0].key}')">🎱 Ir a Sala de Sorteos</button></div>` : ''}
+    ${s.d1Tiebreaker ? `<div class="panel panel-green"><strong class="text-green">⚖️ Partido Desempate Título D1 (Sede Neutral)</strong><div style="margin-top:8px">${renderMatchCard(s.d1Tiebreaker)}</div></div>` : ''}
+    <div class="grid g4">
+      <div class="stat-card"><div class="stat-label">Temporada</div><div class="stat-val text-gold">${s.year}</div><div class="stat-sub">${s.warPause ? 'Pausa Guerra Mundial' : (s.leagues.length ? `${s.leagues.length} Divisiones` : 'Solo Copa FIFA')}</div></div>
+      <div class="stat-card"><div class="stat-label">Selecciones</div><div class="stat-val">${activeFifa} FIFA</div><div class="stat-sub">+ ${activeNon} No FIFA en Copa</div></div>
+      <div class="stat-card"><div class="stat-label">Reglas IFAB</div><div class="stat-val">${rules.ptsWin} pts/vic</div><div class="stat-sub">${rules.useReplays ? 'Replays Pre-1970' : 'Penales'} · ${rules.subs} cambios${rules.varOn ? ' · VAR' : ''}</div></div>
+      <div class="stat-card"><div class="stat-label">Archivo Total</div><div class="stat-val text-green">${(STATE.matchArchive || []).length}</div><div class="stat-sub">Partidos registrados</div></div>
+    </div>
+    <div class="grid g2">
+      <div class="panel">
+        <h3 style="margin:0 0 10px">📰 Boletín Histórico</h3>
+        <div class="log-list">${STATE.bulletin.slice(0, 20).map(b => `<div class="log-item"><strong class="text-gold">${b.year}:</strong> ${esc(b.text)}</div>`).join('')}</div>
+      </div>
+      <div class="panel">
+        <h3 style="margin:0 0 10px">🏆 Últimos Campeones</h3>
+        <div class="table-wrap"><table><thead><tr><th>Año</th><th>Liga D1</th><th>Copa FIFA</th><th>Copa Liga</th></tr></thead><tbody>
+          ${STATE.history.slice(0, 10).map(h => h.warPause ? `<tr><td>${h.year}</td><td colspan="3" class="muted">🕊️ Guerra Mundial</td></tr>` : `<tr><td><strong>${h.year}</strong></td><td>${h.d1Champ ? `${STATE.teams[h.d1Champ].flag} ${esc(getTeamName(h.d1Champ, h.year))}` : '—'}</td><td>${h.fifaCupChamp ? `${STATE.teams[h.fifaCupChamp].flag} ${esc(getTeamName(h.fifaCupChamp, h.year))}` : '—'}</td><td>${h.leagueCupChamp ? `${STATE.teams[h.leagueCupChamp].flag} ${esc(getTeamName(h.leagueCupChamp, h.year))}` : '—'}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Sin temporadas finalizadas aún.</td></tr>'}
+        </tbody></table></div>
+      </div>
+    </div>
+  `;
+}
+
+function renderCalendario() {
+  const s = STATE.season;
+  if (s.warPause) return `<div class="panel muted" style="text-align:center;padding:28px">🕊️ Temporada ${s.year} pausada por Guerra Mundial.</div>`;
+  const ms = getSeasonMilestones(s.year);
+  const resLog = s.rescheduleLog || [];
+
+  const subNav = `
+    <div class="flex-between">
+      <div class="flex-wrap">
+        <button class="btn-sm ${CAL_SUB==='mensual'?'btn-primary':''}" onclick="window._setCalSub('mensual')">📅 Vista Mensual</button>
+        <button class="btn-sm ${CAL_SUB==='equipo'?'btn-gold':''}" onclick="window._setCalSub('equipo')">📋 Fixture por Selección</button>
+        <button class="btn-sm ${CAL_SUB==='postergados'?'btn-blue':''}" onclick="window._setCalSub('postergados')">🔄 Postergados (${resLog.length})</button>
+      </div>
+      ${CAL_SUB==='equipo' && PREV_TAB !== 'calendario' ? `<button class="btn-sm" onclick="window._setTab('${PREV_TAB}')">⬅ Volver</button>` : ''}
+    </div>
+  `;
+
+  if (CAL_SUB === 'equipo') return subNav + renderTeamFixture();
+  if (CAL_SUB === 'postergados') {
+    return subNav + `
+      <div class="panel panel-gold">
+        <strong class="text-gold">🔄 Partidos Postergados y Reprogramados (${resLog.length})</strong>
+        <div class="log-list" style="margin-top:10px">
+          ${resLog.map(r => `<div class="log-item flex-between"><span><strong style="cursor:pointer" onclick="window.openTeamFixture('${r.h}')">${STATE.teams[r.h]?.flag||''} ${esc(getTeamName(r.h, s.year))}</strong> vs <strong style="cursor:pointer" onclick="window.openTeamFixture('${r.a}')">${esc(getTeamName(r.a, s.year))} ${STATE.teams[r.a]?.flag||''}</strong> · <span class="muted">${esc(r.comp)} ${esc(r.roundName)}</span></span><span>${fmtDateShort(r.from)} → <strong class="text-gold">${fmtDate(r.to)}</strong> <span class="muted">(${esc(r.reason)})</span></span></div>`).join('') || '<div class="muted">Sin partidos postergados esta temporada.</div>'}
+        </div>
+      </div>
+    `;
+  }
+
+  const all = getAllSeasonMatches(s);
+  const activeTeams = Object.values(STATE.teams).filter(t => s.year >= t.affil && (!t.endYear || s.year <= t.endYear)).sort((a, b) => getTeamName(a.id, s.year).localeCompare(getTeamName(b.id, s.year)));
+  const filtered = all.filter(m => {
+    if (CAL_MONTH !== 'ALL' && m.date.slice(5, 7) !== CAL_MONTH) return false;
+    if (CAL_COMP !== 'ALL') {
+      if (CAL_COMP === 'LIGA' && !m.divCode) return false;
+      if (CAL_COMP !== 'LIGA' && m.comp !== CAL_COMP && m.divCode !== CAL_COMP) return false;
+    }
+    if (CAL_TEAM !== 'ALL' && m.h !== CAL_TEAM && m.a !== CAL_TEAM) return false;
+    return true;
+  });
+  const byDate = {};
+  filtered.forEach(m => (byDate[m.date] = byDate[m.date] || []).push(m));
+  const dates = Object.keys(byDate).sort();
+
+  return subNav + `
+    <div class="grid g4">
+      <div class="stat-card"><div class="stat-label">Inicio Ligas</div><div class="stat-val text-green">${s.leagues.length ? fmtDateShort(ms.leagueStart) : '1920+'}</div><div class="stat-sub">1.er sábado Febrero</div></div>
+      <div class="stat-card"><div class="stat-label">Final Copa Liga</div><div class="stat-val text-blue">${s.leagueCup ? fmtDateShort(ms.leagueCupFinal) : '1960+'}</div><div class="stat-sub">Fines de Agosto</div></div>
+      <div class="stat-card"><div class="stat-label">Cierre D1</div><div class="stat-val text-gold">${s.leagues.length ? fmtDateShort(ms.leagueEnd) : '1920+'}</div><div class="stat-sub">Mediados Noviembre</div></div>
+      <div class="stat-card"><div class="stat-label">Final Copa FIFA</div><div class="stat-val text-gold">${fmtDateShort(ms.fifaCupFinal)}</div><div class="stat-sub">+7 días tras D1</div></div>
+    </div>
+    <div class="panel flex-between">
+      <div class="flex-wrap">
+        <select onchange="window._setCal('m',this.value)"><option value="ALL">Todos los meses</option>${['02','03','04','05','06','07','08','09','10','11','12'].map(mm => `<option value="${mm}" ${CAL_MONTH === mm ? 'selected' : ''}>${MONTHS_ES[parseInt(mm,10)-1]}</option>`).join('')}</select>
+        <select onchange="window._setCal('c',this.value)"><option value="ALL">Todas las comp.</option><option value="LIGA" ${CAL_COMP==='LIGA'?'selected':''}>Ligas</option><option value="COPA FIFA" ${CAL_COMP==='COPA FIFA'?'selected':''}>Copa FIFA</option><option value="COPA DE LA LIGA" ${CAL_COMP==='COPA DE LA LIGA'?'selected':''}>Copa de la Liga</option></select>
+        <select onchange="window._setCal('t',this.value)"><option value="ALL">Todas las selecciones</option>${activeTeams.map(t => `<option value="${t.id}" ${CAL_TEAM===t.id?'selected':''}>${t.flag} ${esc(getTeamName(t.id, s.year))}</option>`).join('')}</select>
+      </div>
+      <span class="muted" style="font-size:12px">${dates.length} fechas · ${filtered.length} partidos</span>
+    </div>
+    ${dates.slice(0, 20).map(dt => {
+      const list = byDate[dt], pend = list.filter(m => !m.played).length;
+      return `<div class="panel"><div class="flex-between" style="margin-bottom:8px"><div class="flex-wrap"><strong>📅 ${fmtDate(dt)}</strong><span class="badge ${isMidweek(dt)?'badge-blue':'badge-green'}">${isMidweek(dt)?'Entre semana':'Fin de semana'}</span></div>${pend > 0 ? `<button class="btn-sm btn-primary" onclick="window.playCalendarDate('${dt}')">⚡ Simular fecha (${pend})</button>` : '<span class="badge badge-green">✅ Completada</span>'}</div><div class="grid g2">${list.slice(0, 10).map(renderMatchCard).join('')}</div></div>`;
+    }).join('') || '<div class="panel muted" style="text-align:center;padding:24px">Sin partidos con estos filtros.</div>'}
+  `;
+}
+
+function renderTeamFixture() {
+  const targetYear = FIXTURE_YEAR || STATE.year;
+  const isCurrent = targetYear === STATE.year;
+  const activeTeams = Object.values(STATE.teams)
+    .filter(t => targetYear >= t.affil && (!t.endYear || targetYear <= t.endYear))
+    .sort((a, b) => getTeamName(a.id, targetYear).localeCompare(getTeamName(b.id, targetYear)));
+
+  if (!STATE.teams[FIXTURE_TEAM] || !activeTeams.some(t => t.id === FIXTURE_TEAM)) {
+    FIXTURE_TEAM = activeTeams[0]?.id || 'FRA';
+  }
+  const t = STATE.teams[FIXTURE_TEAM];
+  const years = [];
+  for (let y = STATE.year; y >= Math.max(1904, t.affil); y--) years.push(y);
+
+  // Recolectar partidos de esa selección en el año elegido
+  let items = [];
+  if (isCurrent) {
+    items = getAllSeasonMatches(STATE.season)
+      .filter(m => m.h === FIXTURE_TEAM || m.a === FIXTURE_TEAM)
+      .map(m => ({
+        uid: m.uid, date: m.date, comp: m.comp, divCode: m.divCode, roundName: m.roundName,
+        isHome: m.h === FIXTURE_TEAM, neutral: m.neutral, opp: m.h === FIXTURE_TEAM ? m.a : m.h,
+        played: m.played, gf: m.h === FIXTURE_TEAM ? m.hg : m.ag, ga: m.h === FIXTURE_TEAM ? m.ag : m.hg,
+        pens: m.pens, et: m.et, replayNum: m.replayNum, postponed: m.postponed, originalDate: m.originalDate
+      }));
+  } else {
+    items = (SEASON_MATCH_INDEX[targetYear] || [])
+      .map(i => STATE.matchArchive[i])
+      .filter(tup => tup[5] === FIXTURE_TEAM || tup[6] === FIXTURE_TEAM)
+      .map(tup => ({
+        uid: null, date: tup[1], comp: tup[2], divCode: tup[3], roundName: tup[4],
+        isHome: tup[5] === FIXTURE_TEAM, neutral: tup[13] === 1, opp: tup[5] === FIXTURE_TEAM ? tup[6] : tup[5],
+        played: true, gf: tup[5] === FIXTURE_TEAM ? tup[7] : tup[8], ga: tup[5] === FIXTURE_TEAM ? tup[8] : tup[7],
+        pens: tup[10] >= 0 ? { h: tup[10], a: tup[11] } : null, et: tup[9] === 1, replayNum: tup[12], postponed: false, originalDate: null
+      }));
+  }
+  items.sort((a, b) => a.date.localeCompare(b.date));
+
+  // Estadísticas y barra de racha L/V en Liga
+  let pj = 0, pg = 0, pe = 0, pp = 0, gf = 0, ga = 0;
+  const leagueLV = [];
+  items.forEach(it => {
+    if (it.divCode) leagueLV.push(it.isHome ? 'L' : 'V');
+    if (it.played) {
+      pj++; gf += it.gf; ga += it.ga;
+      if (it.gf > it.ga) pg++; else if (it.gf < it.ga) pp++; else pe++;
+    }
+  });
+  let maxL = 0, maxV = 0, cur = 0, last = '';
+  leagueLV.forEach(c => {
+    if (c === last) cur++; else { cur = 1; last = c; }
+    if (c === 'L' && cur > maxL) maxL = cur;
+    if (c === 'V' && cur > maxV) maxV = cur;
+  });
+
+  const filtered = items.filter(it => {
+    if (FIXTURE_FILTER === 'LIGA') return !!it.divCode;
+    if (FIXTURE_FILTER === 'COPAS') return !it.divCode;
+    if (FIXTURE_FILTER === 'PEND') return !it.played;
+    if (FIXTURE_FILTER === 'JUG') return it.played;
+    return true;
+  });
+
+  const gb = getGoldenBonus(FIXTURE_TEAM, targetYear);
+
+  return `
+    <div class="panel">
+      <div class="flex-between" style="margin-bottom:10px">
+        <div class="flex-wrap">
+          <select onchange="window._setFixTeam(this.value)">${activeTeams.map(x => `<option value="${x.id}" ${x.id===FIXTURE_TEAM?'selected':''}>${x.flag} ${esc(getTeamName(x.id, targetYear))} (${x.div || (x.nonFifa ? 'No FIFA' : 'FIFA')})</option>`).join('')}</select>
+          <select onchange="window._setFixYear(parseInt(this.value,10))">${years.map(y => `<option value="${y}" ${y===targetYear?'selected':''}>Temporada ${y}</option>`).join('')}</select>
+        </div>
+        <div class="flex-wrap">
+          ${[['ALL','Todos'],['LIGA','Solo Liga'],['COPAS','Solo Copas'],['PEND','Pendientes'],['JUG','Jugados']].map(([k, lbl]) => `<button class="btn-sm ${FIXTURE_FILTER===k?'btn-gold':''}" onclick="window._setFixFilt('${k}')">${lbl}</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="grid g4" style="margin-bottom:10px">
+        <div class="stat-card"><div class="stat-label">${t.flag} ${esc(getTeamName(t.id, targetYear))}</div><div class="stat-val" style="font-size:15px">${t.div || (t.nonFifa ? 'Solo Copa (No FIFA)' : 'FIFA')}</div><div class="stat-sub">Elo ${t.elo}${gb.bonus ? ` · ✨+${gb.bonus}` : ''} · Forma ${t.form >= 0 ? '+'+t.form : t.form}</div></div>
+        <div class="stat-card"><div class="stat-label">Balance ${targetYear}</div><div class="stat-val">${pg}G · ${pe}E · ${pp}P</div><div class="stat-sub">${pj} jugados · ${gf} GF / ${ga} GC</div></div>
+        <div class="stat-card"><div class="stat-label">Racha Máx. Liga</div><div class="stat-val text-green">${maxL}L / ${maxV}V</div><div class="stat-sub">${leagueLV.length} fechas de liga</div></div>
+        <div class="stat-card"><div class="stat-label">Partidos Totales</div><div class="stat-val text-gold">${items.length}</div><div class="stat-sub">Mostrando ${filtered.length}</div></div>
+      </div>
+
+      ${leagueLV.length ? `
+        <div style="margin-bottom:12px">
+          <div class="muted" style="font-size:11px;margin-bottom:4px">Secuencia de Localías en Liga (L = Local · V = Visitante):</div>
+          <div style="display:flex;flex-wrap:wrap;gap:3px">${leagueLV.map(c => `<span style="padding:2px 6px;border-radius:5px;font-size:10px;font-weight:900;background:${c==='L'?'rgba(16,185,129,.22)':'rgba(59,130,246,.22)'};color:${c==='L'?'#6ee7b7':'#93c5fd'};border:1px solid ${c==='L'?'rgba(16,185,129,.4)':'rgba(59,130,246,.4)'}">${c}</span>`).join('')}</div>
+        </div>
+      ` : ''}
+
+      <div class="table-wrap scroll-y">
+        <table>
+          <thead><tr><th>Fecha</th><th>Desc.</th><th>Competición</th><th>Cond.</th><th>Rival</th><th>Resultado</th><th>Acciones</th></tr></thead>
+          <tbody>
+            ${filtered.map((it, idx) => {
+              const prevDate = idx > 0 ? filtered[idx - 1].date : null;
+              const rest = prevDate ? `+${diffDays(it.date, prevDate)}d` : '—';
+              const oppT = STATE.teams[it.opp];
+              const cond = it.neutral ? '<span class="badge badge-gold">🏟️ N</span>' : it.isHome ? '<span class="badge badge-green">🏠 L</span>' : '<span class="badge badge-blue">✈️ V</span>';
+              let resHtml = '<span class="muted">Pendiente</span>';
+              if (it.played) {
+                const col = it.gf > it.ga ? 'text-green' : it.gf < it.ga ? 'text-red' : 'text-gold';
+                resHtml = `<strong class="${col}">${it.gf} - ${it.ga}</strong>${it.et ? ' (TE)' : ''}`;
+              }
+              return `<tr>
+                <td><strong>${fmtDateShort(it.date)}</strong>${it.postponed ? `<div class="text-gold" style="font-size:10px">🔄 orig. ${fmtDateShort(it.originalDate)}</div>` : ''}</td>
+                <td class="muted">${rest}</td>
+                <td>${esc(it.comp)} <span class="muted">· ${esc(it.roundName)}${it.replayNum > 0 ? ` (R#${it.replayNum})` : ''}</span></td>
+                <td>${cond}</td>
+                <td style="cursor:pointer" onclick="window.openTeamFixture('${it.opp}')">${oppT?.flag || ''} <strong>${esc(getTeamName(it.opp, targetYear))}</strong></td>
+                <td>${resHtml}</td>
+                <td>
+                  <div class="flex-wrap" style="gap:4px">
+                    <button class="btn-sm" onclick="window.jumpToH2H('${FIXTURE_TEAM}','${it.opp}')">⚔️ H2H</button>
+                    ${it.uid && !it.played ? `<button class="btn-sm btn-primary" onclick="window.openLiveMatch('${it.uid}')">▶️ Vivo</button><button class="btn-sm" onclick="window.simSingleMatch('${it.uid}')">⚡</button>` : it.uid ? `<button class="btn-sm" onclick="window.openLiveMatch('${it.uid}')">📋 Ficha</button>` : ''}
+                  </div>
+                </td>
+              </tr>`;
+            }).join('') || '<tr><td colspan="7" class="muted" style="text-align:center;padding:16px">Sin partidos con este filtro.</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+window._setCal = (k, v) => { if (k === 'm') CAL_MONTH = v; else if (k === 'c') CAL_COMP = v; else CAL_TEAM = v; render(); };
+window._setCalSub = s => { CAL_SUB = s; render(); };
+window._setFixTeam = id => { FIXTURE_TEAM = id; render(); };
+window._setFixYear = y => { FIXTURE_YEAR = y; render(); };
+window._setFixFilt = f => { FIXTURE_FILTER = f; render(); };
+window.openTeamFixture = (id) => {
+  if (ACTIVE_TAB !== 'calendario') PREV_TAB = ACTIVE_TAB;
+  FIXTURE_TEAM = id;
+  FIXTURE_YEAR = STATE.year;
+  CAL_SUB = 'equipo';
+  ACTIVE_TAB = 'calendario';
+  render();
+};
+
+function renderLigas() {
+  const s = STATE.season;
+  if (!s.leagues.length) return `<div class="panel muted" style="text-align:center;padding:28px">La Pirámide de Ligas comienza en <strong>1920</strong>.</div>`;
+  let lg = s.leagues.find(l => l.code === SELECTED_DIV) || s.leagues[0];
+  SELECTED_DIV = lg.code;
+  if (SELECTED_ZONE >= lg.zones.length) SELECTED_ZONE = 0;
+  const z = lg.zones[SELECTED_ZONE], st = computeStandings(z), rules = s.rules;
+  const po = (s.playoffs || []).find(p => p.divCode === lg.code && p.zoneIdx === SELECTED_ZONE);
+  const audit = auditZoneFixture(z, s.year);
+
+  return `
+    <div class="flex-wrap">${s.leagues.map(l => `<button class="btn-sm ${l.code===lg.code?'btn-primary':''}" onclick="window._selDiv('${l.code}')">${l.code} · ${esc(l.name)}</button>`).join('')}</div>
+    ${lg.zones.length > 1 ? `<div class="flex-wrap">${lg.zones.map((zn, i) => `<button class="btn-sm ${i===SELECTED_ZONE?'btn-gold':''}" onclick="window._selZone(${i})">${esc(zn.name)}</button>`).join('')}</div>` : ''}
+    <div class="panel" style="padding:10px 12px">
+      <div class="flex-between">
+        <div><strong class="text-green">🔍 Auditor de Calidad del Fixture</strong> · <span class="muted" style="font-size:12px">${audit.era}</span></div>
+        <div class="flex-wrap" style="gap:6px">
+          <span class="badge ${audit.maxStreak <= (s.year >= 1950 ? 2 : 3) ? 'badge-green' : 'badge-gold'}">Máx. racha L/V: ${audit.maxStreak}</span>
+          <span class="badge badge-blue">Sep. mín. I/V: ${audit.minSep} J</span>
+          <span class="badge ${audit.mirrorPct === 0 ? 'badge-green' : 'badge-gold'}">Espejo: ${audit.mirrorPct}%</span>
+          <span class="badge ${audit.altOk ? 'badge-green' : 'badge-gold'}">Ap/Cierre Alt: ${audit.altOk ? 'Sí' : 'Parcial'}</span>
+          <span class="badge ${audit.repRefs === 0 ? 'badge-green' : 'badge-red'}">Árbitros rep.: ${audit.repRefs}</span>
+        </div>
+      </div>
+    </div>
+    ${lg.code === 'D1' && s.d1Tiebreaker ? `<div class="panel panel-green"><strong class="text-green">⚖️ Partido Desempate Título D1</strong><div style="margin-top:8px">${renderMatchCard(s.d1Tiebreaker)}</div></div>` : ''}
+    ${po ? `<div class="panel panel-gold"><strong class="text-gold">🔥 Playoff de Ascenso · ${esc(lg.name)}</strong><div class="grid g3" style="margin-top:8px">${renderMatchCard(po.sf1)}${renderMatchCard(po.sf2)}${po.final ? renderMatchCard(po.final) : '<div class="match-card muted" style="justify-content:center;text-align:center">Final pendiente</div>'}</div></div>` : ''}
+    <div class="panel"><div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>Selección (clic para Fixture)</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>${rules.useGoalAvg?'GA':'DG'}</th><th>Pts</th><th>Elo</th></tr></thead>
+      <tbody>${st.map((r, i) => {
+        const autoUp = (lg.up > 0 && s.schema.playoffs) ? lg.up - 1 : lg.up;
+        let cls = (lg.code==='D1'&&i===0) ? 'row-champ' : (lg.up>0&&i<autoUp) ? 'row-promo' : (lg.up>0&&s.schema.playoffs&&i>=autoUp&&i<autoUp+4) ? 'row-playoff' : (lg.down>0&&i>=st.length-lg.down) ? 'row-releg' : '';
+        const gb = getGoldenBonus(r.id, s.year);
+        return `<tr class="${cls}"><td><strong>${i+1}</strong></td><td style="cursor:pointer" onclick="window.openTeamFixture('${r.id}')">${STATE.teams[r.id].flag} <strong>${esc(getTeamName(r.id, s.year))}</strong>${gb.bonus?` <span class="badge badge-gold">✨+${gb.bonus}</span>`:''}</td><td>${r.pj}</td><td>${r.pg}</td><td>${r.pe}</td><td>${r.pp}</td><td>${r.gf}</td><td>${r.gc}</td><td>${rules.useGoalAvg?(r.ga>=999?'∞':r.ga.toFixed(2)):(r.gd>0?'+'+r.gd:r.gd)}</td><td><strong>${r.pts}</strong></td><td class="muted">${STATE.teams[r.id].elo}</td></tr>`;
+      }).join('')}</tbody>
+    </table></div></div>
+  `;
+}
+window._selDiv = c => { SELECTED_DIV = c; SELECTED_ZONE = 0; render(); };
+window._selZone = i => { SELECTED_ZONE = i; render(); };
+
+function renderCopa(isLC) {
+  const s = STATE.season, cup = isLC ? s.leagueCup : s.fifaCup;
+  if (!cup || s.warPause) return `<div class="panel muted" style="text-align:center;padding:28px">${isLC ? 'La Copa de la Liga (solo Pro D1–D3) comienza en 1960.' : 'Competición pausada.'}</div>`;
+  let idx = isLC ? SELECTED_LC_ROUND : SELECTED_CUP_ROUND;
+  if (idx >= cup.rounds.length) idx = cup.rounds.length - 1;
+  const rnd = cup.rounds[idx], ck = isLC ? 'LC' : 'FIFA', dKey = `${ck}_${idx}`;
+  const canReopen = !rnd.pendingDraw && rnd.matches.length > 0 && rnd.matches.every(m => !m.played);
+  return `
+    ${renderReplaysBanner()}
+    <div class="flex-between">
+      <div class="flex-wrap">${cup.rounds.map((r, i) => `<button class="btn-sm ${i===idx?'btn-gold':''}" onclick="window._selCupR(${isLC},${i})">${esc(r.name)}${r.pendingDraw?' 🎱':''}</button>`).join('')}</div>
+      ${cup.champion ? `<span class="badge badge-green" style="padding:5px 10px">🏆 ${STATE.teams[cup.champion].flag} ${esc(getTeamName(cup.champion, s.year))}</span>` : ''}
+    </div>
+    ${rnd.pendingDraw ? `<div class="panel panel-gold" style="text-align:center;padding:24px"><div style="font-size:28px">🎱</div><h3 style="margin:6px 0">${esc(cup.name)} ${s.year} · ${esc(rnd.name)}</h3><p class="muted">${rnd.drawPool.length} selecciones en el bombo</p><div class="flex-wrap" style="justify-content:center"><button class="btn-gold" onclick="window.openDrawRoom('${dKey}')">🎱 Sorteo Bola por Bola</button><button class="btn-blue" onclick="window.instantDrawRound('${dKey}')">⚡ Sorteo Instantáneo</button></div></div>` : `<div class="panel"><div class="flex-between" style="margin-bottom:10px"><strong>${esc(cup.name)} · ${esc(rnd.name)}</strong>${canReopen?`<button class="btn-sm btn-gold" onclick="window.reopenRoundInDrawRoom('${ck}',${idx})">🔄 Re-abrir Sorteo</button>`:''}</div><div class="grid g2">${renderCupGrouped(rnd.matches)}</div></div>`}
+  `;
+}
+window._selCupR = (isLC, i) => { if (isLC) SELECTED_LC_ROUND = i; else SELECTED_CUP_ROUND = i; render(); };
+
+function renderSorteos() {
+  const s = STATE.season;
+  if (s.warPause) return `<div class="panel muted" style="text-align:center;padding:28px">Sin sorteos durante Guerra Mundial.</div>`;
+  const pending = getPendingDraws();
+  if (!pending.length) return `<div class="panel" style="text-align:center;padding:28px"><div style="font-size:32px">🎱</div><h3>Sin rondas pendientes de sorteo</h3><p class="muted">Al terminar una ronda de Copa, la siguiente aparecerá aquí automáticamente.</p></div>`;
+  if (!pending.some(x => x.key === SELECTED_DRAW_KEY)) SELECTED_DRAW_KEY = pending[0].key;
+  const item = pending.find(x => x.key === SELECTED_DRAW_KEY), sess = ensureDrawSession(item);
+  const done = sess.balls.length === 0, last = sess.pairs.length ? sess.pairs[sess.pairs.length - 1] : null;
+  return `
+    ${pending.length > 1 ? `<div class="flex-wrap">${pending.map(p => `<button class="btn-sm ${p.key===item.key?'btn-gold':''}" onclick="window.openDrawRoom('${p.key}')">🎱 ${esc(p.comp)} · ${esc(p.round.name)}</button>`).join('')}</div>` : ''}
+    <div class="panel panel-gold">
+      <div class="flex-between" style="margin-bottom:10px">
+        <div><div class="text-gold" style="font-size:11px;font-weight:900">SALA DE SORTEOS · BOLA POR BOLA</div><h3 style="margin:2px 0 0">${esc(sess.comp)} ${STATE.year} · ${esc(sess.roundName)}</h3></div>
+        <label style="font-size:12px;cursor:pointer"><input type="checkbox" ${sess.hideNames?'checked':''} onchange="window._toggleHideDraw('${sess.key}',this.checked)"/> 👁️ Modo Misterio</label>
+      </div>
+      <div class="flex-wrap">
+        <button class="btn-gold" ${done?'disabled':''} onclick="window.drawOneBall('${sess.key}')">🎱 Sacar 1 Bola</button>
+        <button class="btn-primary" ${done?'disabled':''} onclick="window.drawOnePair('${sess.key}')">⚔️ Sortear 1 Cruce</button>
+        <button class="${DRAW_TIMER?'btn-red':'btn-blue'}" ${done?'disabled':''} onclick="window.toggleAutoDraw('${sess.key}')">${DRAW_TIMER?'⏸️ Pausar':'▶️ Auto (350ms)'}</button>
+        <button class="btn-purple" ${done?'disabled':''} onclick="window.finishDrawRemaining('${sess.key}')">⚡ Completar</button>
+        <button class="btn-primary" style="margin-left:auto" ${!done?'disabled':''} onclick="window.confirmDrawBracket('${sess.key}')">✅ Confirmar Cuadro</button>
+      </div>
+    </div>
+    <div class="grid g2">
+      <div class="panel"><strong class="text-gold">🎱 Bolillero (${sess.balls.length})</strong><div class="drum" style="margin-top:8px">${sess.balls.map(b => `<div class="ball"><span class="ball-num">#${b.num}</span><span>${sess.hideNames?'???':`${STATE.teams[b.id].flag} ${esc(getTeamName(b.id, STATE.year))}`}</span></div>`).join('') || '<div class="text-green">✅ Bolillero vacío</div>'}</div></div>
+      <div class="panel"><strong class="text-green">📋 Cruces (${sess.pairs.length})</strong><div class="log-list" style="margin-top:8px">${sess.pairs.map((p, i) => `<div class="log-item flex-between"><span><strong>#${i+1}</strong> ${STATE.teams[p.h].flag} ${esc(getTeamName(p.h, STATE.year))} vs ${esc(getTeamName(p.a, STATE.year))} ${STATE.teams[p.a].flag}</span>${p.david?'<span class="badge badge-gold">⚔️ David</span>':''}</div>`).join('') || '<div class="muted">Sin cruces aún.</div>'}</div></div>
+    </div>
+  `;
+}
+window._toggleHideDraw = (k, v) => { if (STATE.drawSessions[k]) STATE.drawSessions[k].hideNames = v; render(); };
+
+function renderPartidoAPartido() {
+  const s = STATE.season;
+  if (s.warPause) return `<div class="panel muted" style="text-align:center;padding:28px">Temporada pausada por Guerra Mundial.</div>`;
+  const pending = getAllSeasonMatches(s).filter(m => !m.played).sort((a, b) => a.date.localeCompare(b.date));
+  const filtered = MATCH_FILTER_COMP === 'ALL' ? pending : pending.filter(m => m.comp.includes(MATCH_FILTER_COMP) || m.divCode === MATCH_FILTER_COMP);
+  return `
+    ${renderReplaysBanner()}
+    <div class="panel flex-between">
+      <strong>⚽ Partidos Pendientes (${pending.length})</strong>
+      <div class="flex-wrap">
+        <select onchange="window._setMF(this.value)"><option value="ALL">Todas</option><option value="COPA FIFA" ${MATCH_FILTER_COMP==='COPA FIFA'?'selected':''}>Copa FIFA</option><option value="COPA DE LA LIGA" ${MATCH_FILTER_COMP==='COPA DE LA LIGA'?'selected':''}>Copa Liga</option><option value="D1" ${MATCH_FILTER_COMP==='D1'?'selected':''}>D1</option></select>
+        <button class="btn-primary" onclick="window.playNextCalendarDay()">📅 Jugar Próxima Fecha</button>
+      </div>
+    </div>
+    <div class="grid g2">${filtered.slice(0, 40).map(renderMatchCard).join('') || '<div class="panel muted" style="grid-column:1/-1;text-align:center;padding:24px">Sin partidos pendientes con este filtro.</div>'}</div>
+  `;
+}
+window._setMF = v => { MATCH_FILTER_COMP = v; render(); };
+
+function renderJugadores() {
+  const allP = Object.values(STATE.players);
+  const sTop = [...allP].filter(p => p.seasonGoals > 0).sort((a, b) => b.seasonGoals - a.seasonGoals).slice(0, 12);
+  const aTop = [...allP].filter(p => p.goals > 0).sort((a, b) => b.goals - a.goals).slice(0, 12);
+  const teams = Object.values(STATE.teams).filter(t => STATE.year >= t.affil && (!t.endYear || STATE.year <= t.endYear)).sort((a, b) => a.name.localeCompare(b.name));
+  if (!STATE.teams[SELECTED_TEAM_SQUAD]) SELECTED_TEAM_SQUAD = teams[0]?.id || 'FRA';
+  const sq = ensureSquad(SELECTED_TEAM_SQUAD, STATE.year);
+  return `
+    <div class="grid g2">
+      <div class="panel"><h3 style="margin:0 0 8px">⚽ Goleadores ${STATE.year}</h3><div class="table-wrap"><table><thead><tr><th>Jugador</th><th>Sel</th><th>Goles</th></tr></thead><tbody>${sTop.map(p => `<tr><td><strong>${esc(p.name)}</strong>${p.isReal?' <span class="text-gold">★</span>':''}</td><td>${STATE.teams[p.teamId]?.flag||''} ${p.teamId}</td><td><strong>${p.seasonGoals}</strong></td></tr>`).join('') || '<tr><td colspan="3" class="muted">Sin goles aún.</td></tr>'}</tbody></table></div></div>
+      <div class="panel"><h3 style="margin:0 0 8px">🌟 Goleadores Históricos</h3><div class="table-wrap"><table><thead><tr><th>Jugador</th><th>Sel</th><th>Goles</th></tr></thead><tbody>${aTop.map(p => `<tr><td><strong>${esc(p.name)}</strong>${p.isReal?' <span class="text-gold">★</span>':''}</td><td>${STATE.teams[p.teamId]?.flag||''} ${p.teamId}</td><td><strong>${p.goals}</strong></td></tr>`).join('') || '<tr><td colspan="3" class="muted">Sin goles aún.</td></tr>'}</tbody></table></div></div>
+    </div>
+    <div class="grid g2">
+      <div class="panel"><h3 style="margin:0 0 8px">🏆 Balón de Oro Mundial</h3><div class="table-wrap scroll-y"><table><thead><tr><th>Año</th><th>Ganador</th><th>Sel</th><th>Goles</th></tr></thead><tbody>${STATE.ballonDor.slice(0, 20).map(b => `<tr><td><strong>${b.year}</strong></td><td>${esc(b.player)}${b.isReal?' <span class="text-gold">★</span>':''}</td><td>${STATE.teams[b.teamId]?.flag||''} ${b.teamId}</td><td>${b.goals}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Al cierre de cada temporada.</td></tr>'}</tbody></table></div></div>
+      <div class="panel"><div class="flex-between" style="margin-bottom:8px"><h3 style="margin:0">🔍 Plantel</h3><select onchange="window._selSq(this.value)">${teams.map(t => `<option value="${t.id}" ${t.id===SELECTED_TEAM_SQUAD?'selected':''}>${t.flag} ${esc(getTeamName(t.id, STATE.year))}</option>`).join('')}</select></div><div class="table-wrap"><table><thead><tr><th>Jugador</th><th>Pos</th><th>Med</th><th>Goles</th></tr></thead><tbody>${sq.map(p => `<tr><td><strong>${esc(p.name)}</strong>${p.isReal?' <span class="text-gold">★</span>':''}</td><td>${p.pos}</td><td><strong>${p.rating}</strong></td><td>${p.goals}</td></tr>`).join('')}</tbody></table></div></div>
+    </div>
+  `;
+}
+window._selSq = id => { SELECTED_TEAM_SQUAD = id; render(); };
+
+window.jumpToH2H = (a, b) => { H2H_MODE = 'pair'; H2H_A = a; H2H_B = b; ACTIVE_TAB = 'h2h'; render(); };
+function renderH2H() {
+  const allT = Object.values(STATE.teams).sort((a, b) => a.name.localeCompare(b.name));
+  const opts = sel => allT.map(t => `<option value="${t.id}" ${t.id===sel?'selected':''}>${t.flag} ${esc(t.name)} (${t.id})</option>`).join('');
+  if (H2H_MODE === 'pair') {
+    const pk = H2H_A < H2H_B ? `${H2H_A}|${H2H_B}` : `${H2H_B}|${H2H_A}`;
+    const list = (H2H_INDEX[pk] || []).map(i => STATE.matchArchive[i]);
+    let wA = 0, dr = 0, wB = 0, gA = 0, gB = 0;
+    list.forEach(t => {
+      const aH = t[5] === H2H_A, sa = aH ? t[7] : t[8], sb = aH ? t[8] : t[7];
+      gA += sa; gB += sb;
+      if (sa > sb) wA++; else if (sa < sb) wB++; else dr++;
+    });
+    return `
+      <div class="flex-wrap"><button class="btn-primary" onclick="window._setH2HM('pair')">⚔️ A vs B</button><button onclick="window._setH2HM('all')">🌍 Todos los Rivales</button></div>
+      <div class="panel">
+        <div class="flex-between" style="margin-bottom:10px">
+          <div class="flex-wrap"><select onchange="window._setH2H('A',this.value)">${opts(H2H_A)}</select><strong>VS</strong><select onchange="window._setH2H('B',this.value)">${opts(H2H_B)}</select></div>
+          <button class="btn-sm btn-primary" ${!list.length?'disabled':''} onclick="window.exportH2HCSV('${H2H_A}','${H2H_B}')">📥 Exportar CSV</button>
+        </div>
+        <div class="grid g3">
+          <div class="stat-card" style="text-align:center"><div class="stat-label">${STATE.teams[H2H_A].flag} ${H2H_A}</div><div class="stat-val text-green">${wA}</div><div class="stat-sub">Goles: ${gA}</div></div>
+          <div class="stat-card" style="text-align:center"><div class="stat-label">Empates</div><div class="stat-val text-gold">${dr}</div><div class="stat-sub">Total: ${list.length}</div></div>
+          <div class="stat-card" style="text-align:center"><div class="stat-label">${STATE.teams[H2H_B].flag} ${H2H_B}</div><div class="stat-val text-blue">${wB}</div><div class="stat-sub">Goles: ${gB}</div></div>
+        </div>
+      </div>
+      <div class="panel"><div class="table-wrap scroll-y"><table><thead><tr><th>Fecha</th><th>Comp</th><th>Local</th><th>Marcador</th><th>Visitante</th></tr></thead><tbody>
+        ${list.slice().reverse().slice(0, 100).map(t => `<tr><td>${t[1]}</td><td>${esc(t[2])}</td><td>${STATE.teams[t[5]]?.flag||''} ${esc(getTeamName(t[5], t[0]))}</td><td><strong>${t[7]} - ${t[8]}</strong>${t[10]>=0?` (P ${t[10]}-${t[11]})`:''}</td><td>${STATE.teams[t[6]]?.flag||''} ${esc(getTeamName(t[6], t[0]))}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Sin enfrentamientos registrados.</td></tr>'}
+      </tbody></table></div></div>
+    `;
+  }
+  const byOpp = {};
+  (TEAM_MATCH_INDEX[H2H_A] || []).forEach(i => {
+    const t = STATE.matchArchive[i], isH = t[5] === H2H_A, opp = isH ? t[6] : t[5], gf = isH ? t[7] : t[8], ga = isH ? t[8] : t[7];
+    const o = byOpp[opp] = byOpp[opp] || { opp, pj:0, pg:0, pe:0, pp:0, gf:0, gc:0 };
+    o.pj++; o.gf += gf; o.gc += ga;
+    if (gf > ga) o.pg++; else if (gf < ga) o.pp++; else o.pe++;
+  });
+  const rows = Object.values(byOpp).sort((x, y) => y.pj - x.pj);
+  return `
+    <div class="flex-wrap"><button onclick="window._setH2HM('pair')">⚔️ A vs B</button><button class="btn-primary" onclick="window._setH2HM('all')">🌍 Todos los Rivales</button></div>
+    <div class="panel">
+      <div class="flex-between" style="margin-bottom:10px"><select onchange="window._setH2H('A',this.value)">${opts(H2H_A)}</select></div>
+      <div class="table-wrap scroll-y"><table><thead><tr><th>Rival</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>Ver</th></tr></thead><tbody>
+        ${rows.map(o => `<tr><td>${STATE.teams[o.opp]?.flag||''} <strong>${esc(getTeamName(o.opp, STATE.year))}</strong></td><td>${o.pj}</td><td class="text-green">${o.pg}</td><td class="text-gold">${o.pe}</td><td class="text-red">${o.pp}</td><td>${o.gf}</td><td>${o.gc}</td><td><button class="btn-sm btn-gold" onclick="window.jumpToH2H('${H2H_A}','${o.opp}')">⚔️</button></td></tr>`).join('') || '<tr><td colspan="8" class="muted">Sin partidos aún.</td></tr>'}
+      </tbody></table></div>
+    </div>
+  `;
+}
+window._setH2HM = m => { H2H_MODE = m; render(); };
+window._setH2H = (s, v) => { if (s === 'A') H2H_A = v; else H2H_B = v; render(); };
+
+function renderArchivo() {
+  const years = [];
+  for (let y = STATE.year; y >= 1904; y--) years.push(y);
+  ARCHIVE_YEAR = clamp(ARCHIVE_YEAR, 1904, STATE.year);
+  const arch = STATE.seasonArchives[ARCHIVE_YEAR] || null;
+  const list = (SEASON_MATCH_INDEX[ARCHIVE_YEAR] || []).map(i => STATE.matchArchive[i]);
+
+  let body = '';
+  if (ARCHIVE_SUB === 'resumen') {
+    body = !arch ? `<div class="panel muted" style="text-align:center;padding:24px">Temporada ${ARCHIVE_YEAR} ${ARCHIVE_YEAR===STATE.year?'en curso':'sin resumen archivado'}. (${list.length} partidos)</div>`
+      : arch.warPause ? `<div class="panel muted" style="text-align:center;padding:24px">🕊️ Pausa por Guerra Mundial (${ARCHIVE_YEAR}).</div>`
+      : `<div class="grid g4">
+          <div class="stat-card"><div class="stat-label">Liga D1</div><div class="stat-val text-gold">${arch.d1Champ?`${STATE.teams[arch.d1Champ].flag} ${esc(getTeamName(arch.d1Champ, arch.year))}`:'—'}</div></div>
+          <div class="stat-card"><div class="stat-label">Copa FIFA</div><div class="stat-val text-green">${arch.fifaCupChamp?`${STATE.teams[arch.fifaCupChamp].flag} ${esc(getTeamName(arch.fifaCupChamp, arch.year))}`:'—'}</div></div>
+          <div class="stat-card"><div class="stat-label">Copa Liga</div><div class="stat-val text-blue">${arch.leagueCupChamp?`${STATE.teams[arch.leagueCupChamp].flag} ${esc(getTeamName(arch.leagueCupChamp, arch.year))}`:'—'}</div></div>
+          <div class="stat-card"><div class="stat-label">Balón de Oro</div><div style="font-size:13px;font-weight:800;margin-top:4px">${esc(arch.ballonDor)}</div><div class="stat-sub">⚽ ${esc(arch.topScorer)}</div></div>
+        </div>`;
+  } else if (ARCHIVE_SUB === 'tablas') {
+    if (!arch || !arch.tables || !arch.tables.length) body = `<div class="panel muted" style="text-align:center;padding:24px">Sin tablas finales archivadas para ${ARCHIVE_YEAR}.</div>`;
+    else {
+      const lg = arch.tables.find(t => t.code === ARCHIVE_DIV) || arch.tables[0];
+      ARCHIVE_DIV = lg.code;
+      if (ARCHIVE_ZONE >= lg.zones.length) ARCHIVE_ZONE = 0;
+      const z = lg.zones[ARCHIVE_ZONE];
+      body = `
+        <div class="flex-wrap">${arch.tables.map(t => `<button class="btn-sm ${t.code===lg.code?'btn-primary':''}" onclick="window._setAD('${t.code}')">${t.code}</button>`).join('')}</div>
+        <div class="panel"><div class="table-wrap"><table><thead><tr><th>#</th><th>Selección</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>DG</th><th>Pts</th></tr></thead><tbody>
+          ${z.rows.map((r, i) => `<tr><td>${i+1}</td><td>${STATE.teams[r.id]?.flag||''} <strong>${esc(getTeamName(r.id, arch.year))}</strong></td><td>${r.pj}</td><td>${r.pg}</td><td>${r.pe}</td><td>${r.pp}</td><td>${r.gd}</td><td><strong>${r.pts}</strong></td></tr>`).join('')}
+        </tbody></table></div></div>
+      `;
+    }
+  } else {
+    const q = ARCHIVE_SEARCH.trim().toLowerCase();
+    const fil = list.filter(t => {
+      if (ARCHIVE_COMP !== 'ALL' && t[2] !== ARCHIVE_COMP && t[3] !== ARCHIVE_COMP) return false;
+      if (q && !getTeamName(t[5], t[0]).toLowerCase().includes(q) && !getTeamName(t[6], t[0]).toLowerCase().includes(q)) return false;
+      return true;
+    });
+    body = `
+      <div class="panel">
+        <div class="flex-wrap" style="margin-bottom:10px">
+          <select onchange="window._setAC(this.value)"><option value="ALL">Todas</option><option value="COPA FIFA" ${ARCHIVE_COMP==='COPA FIFA'?'selected':''}>Copa FIFA</option><option value="COPA DE LA LIGA" ${ARCHIVE_COMP==='COPA DE LA LIGA'?'selected':''}>Copa Liga</option><option value="D1" ${ARCHIVE_COMP==='D1'?'selected':''}>D1</option></select>
+          <input type="text" placeholder="Buscar selección..." value="${esc(ARCHIVE_SEARCH)}" oninput="window._setAS(this.value)" />
+        </div>
+        <div class="table-wrap scroll-y"><table><thead><tr><th>Fecha</th><th>Comp</th><th>Local</th><th>Marcador</th><th>Visitante</th></tr></thead><tbody>
+          ${fil.slice(0, 150).map(t => `<tr><td>${t[1]}</td><td>${esc(t[2])}</td><td>${STATE.teams[t[5]]?.flag||''} ${esc(getTeamName(t[5], t[0]))}</td><td><strong>${t[7]} - ${t[8]}</strong></td><td>${STATE.teams[t[6]]?.flag||''} ${esc(getTeamName(t[6], t[0]))}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Sin resultados.</td></tr>'}
+        </tbody></table></div>
+      </div>
+    `;
+  }
+  return `
+    <div class="panel flex-between">
+      <div class="flex-wrap">
+        <button class="btn-sm" ${ARCHIVE_YEAR<=1904?'disabled':''} onclick="window._setAY(${ARCHIVE_YEAR-1})">◀</button>
+        <select onchange="window._setAY(parseInt(this.value,10))">${years.map(y => `<option value="${y}" ${y===ARCHIVE_YEAR?'selected':''}>Temporada ${y}</option>`).join('')}</select>
+        <button class="btn-sm" ${ARCHIVE_YEAR>=STATE.year?'disabled':''} onclick="window._setAY(${ARCHIVE_YEAR+1})">▶</button>
+      </div>
+      <button class="btn-sm btn-primary" ${!list.length?'disabled':''} onclick="window.exportSeasonCSV(${ARCHIVE_YEAR})">📥 Exportar ${ARCHIVE_YEAR} (.csv)</button>
+    </div>
+    <div class="flex-wrap">
+      <button class="btn-sm ${ARCHIVE_SUB==='resumen'?'btn-gold':''}" onclick="window._setASub('resumen')">📊 Resumen</button>
+      <button class="btn-sm ${ARCHIVE_SUB==='tablas'?'btn-gold':''}" onclick="window._setASub('tablas')">🏟️ Tablas</button>
+      <button class="btn-sm ${ARCHIVE_SUB==='resultados'?'btn-gold':''}" onclick="window._setASub('resultados')">⚽ Resultados (${list.length})</button>
+    </div>
+    ${body}
+  `;
+}
+window._setAY = y => { ARCHIVE_YEAR = y; render(); };
+window._setASub = s => { ARCHIVE_SUB = s; render(); };
+window._setAD = c => { ARCHIVE_DIV = c; ARCHIVE_ZONE = 0; render(); };
+window._setAC = c => { ARCHIVE_COMP = c; render(); };
+window._setAS = q => { ARCHIVE_SEARCH = q; render(); };
+
+function renderComisionado() {
+  const allFifa = Object.values(STATE.teams).filter(t => !t.nonFifa).sort((a, b) => a.name.localeCompare(b.name));
+  const curAbs = allFifa.filter(t => getAbsence(t.id, STATE.year));
+  const c = STATE.config;
+  const tog = (k, lbl) => `<label class="stat-card flex-between" style="cursor:pointer"><span>${lbl}</span><input type="checkbox" ${c[k]?'checked':''} onchange="window._setCfg('${k}',this.checked)"/></label>`;
+  return `
+    <div class="grid g2">
+      <div class="panel panel-red">
+        <h3 style="margin:0 0 8px">⚖️ Comisionado FIFA</h3>
+        <div class="grid" style="gap:8px">
+          <select id="commTeam">${allFifa.map(t => `<option value="${t.id}">${t.flag} ${esc(getTeamName(t.id, STATE.year))} (${t.div||'FIFA'})</option>`).join('')}</select>
+          <div class="grid g2">
+            <select id="commType"><option value="S">🚫 Suspensión FIFA</option><option value="W">🏳️ Retiro Voluntario</option></select>
+            <select id="commDur"><option value="1">1 año</option><option value="2">2 años</option><option value="3">3 años</option><option value="99">Indefinida</option></select>
+          </div>
+          <input type="text" id="commReason" placeholder="Motivo oficial..." />
+          <button class="btn-red" onclick="window.applyManualSanction()">⚖️ Aplicar Medida</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3 style="margin:0 0 8px">🚫 Ausencias Activas (${curAbs.length})</h3>
+        <div class="log-list">${curAbs.map(t => { const a = getAbsence(t.id, STATE.year); return `<div class="log-item flex-between"><span><strong>${t.flag} ${esc(getTeamName(t.id, STATE.year))}</strong> · ${a.type==='S'?'Susp.':'Retiro'}</span><button class="btn-sm btn-primary" onclick="window.liftManualSanction('${t.id}')">✅ Levantar</button></div>`; }).join('') || '<div class="muted">Sin ausencias este año.</div>'}</div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 style="margin:0 0 10px">⚙️ Reglamento IFAB y Opciones</h3>
+      <div class="grid g2">
+        ${tog('manualDrawDefault', '🎱 Sorteo Bola por Bola por defecto')}
+        ${tog('useReplaysPre1970', '🔁 Replays con cambio de localía (1904–1969)')}
+        ${tog('goldenGoal1996_2003', '⚡ Gol de Oro (1996–2003)')}
+        ${tog('davidRule', '⚔️ Regla David (Amateur local ante Pro)')}
+        ${tog('chaosGolden', '✨ Modo Caos (Camadas doradas sorpresa)')}
+        ${tog('autoSave', '☁️ Guardado automático en la nube')}
+      </div>
+    </div>
+  `;
+}
+window._setCfg = (k, v) => { STATE.config[k] = v; scheduleAutoSave(); toast('⚙️ Configuración actualizada'); render(); };
+
+function renderGuardar() {
+  const slotCard = (k, lbl) => {
+    const m = SLOTS_META[k];
+    return `
+      <div class="stat-card">
+        <div class="flex-between"><strong>☁️ ${lbl}</strong>${m ? `<span class="badge badge-green">Año ${m.year}</span>` : '<span class="muted">Vacía</span>'}</div>
+        <div class="muted" style="font-size:11px;margin:4px 0 8px">${m ? `${m.seasons} temp. · ${m.matches} partidos · ${m.savedAt}` : 'Sin datos guardados'}</div>
+        <div class="flex-wrap">
+          <button class="btn-sm btn-primary" onclick="window.saveToSlot('${k}')">Guardar</button>
+          <button class="btn-sm btn-blue" ${!m?'disabled':''} onclick="window.loadFromSlot('${k}')">Cargar</button>
+          <button class="btn-sm btn-red" ${!m?'disabled':''} onclick="window.deleteSlot('${k}')">🗑️</button>
+        </div>
+      </div>
+    `;
+  };
+  return `
+    <div class="panel panel-green flex-between">
+      <div>
+        <strong class="text-green">☁️ Guardado Automático en la Nube</strong>
+        <div class="muted" style="font-size:12px">Tu progreso se guarda automáticamente al jugar partidos, cerrar rondas o avanzar temporadas, y se restaura al volver a abrir la ventana.</div>
+      </div>
+      <button class="btn-primary" onclick="window.quickSaveCloud()">☁️ Guardar Ahora</button>
+    </div>
+    <div class="grid g3">
+      ${slotCard('slot1', 'Ranura 1')}
+      ${slotCard('slot2', 'Ranura 2')}
+      ${slotCard('slot3', 'Ranura 3')}
+    </div>
+    <div class="grid g2">
+      <div class="panel">
+        <h3 style="margin:0 0 8px">📁 Archivos JSON y CSV</h3>
+        <div class="flex-wrap">
+          <button class="btn-blue" onclick="window.saveJSON()">💾 Descargar JSON</button>
+          <button onclick="window.triggerLoadJSON()">📂 Importar JSON</button>
+          <button class="btn-gold" onclick="window.exportPalmaresCSV()">📊 Palmarés CSV</button>
+          <button class="btn-red" onclick="window.confirmReset()">🔄 Reiniciar 1904</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3 style="margin:0 0 8px">📋 Respaldo Universal (Copiar / Pegar)</h3>
+        <textarea id="backupTextBox" rows="3" style="width:100%;margin-bottom:8px" placeholder="Pulsa Copiar para generar tu código, o pega uno aquí y pulsa Restaurar..."></textarea>
+        <div class="flex-wrap">
+          <button class="btn-sm btn-primary" onclick="window.copyBackupCode()">📋 Copiar Código</button>
+          <button class="btn-sm btn-blue" onclick="window.importBackupCode()">📥 Restaurar Código</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// =========================================================================
+// 12. RENDER PRINCIPAL Y ARRANQUE SÍNCRONO INMEDIATO
+// =========================================================================
+function render() {
+  try {
+    const s = STATE.season;
+    const drawsCount = getPendingDraws().length;
+    const repsCount = getPendingReplays().length;
+    const nextD = getNextCalendarDate();
+
+    $('hdrYear').textContent = STATE.year;
+    $('hdrSub').textContent = s.warPause
+      ? '🕊️ Pausa por Guerra Mundial'
+      : `📅 ${nextD ? fmtDate(nextD) : `Fin ${STATE.year}`} · ${s.leagues.length ? `${s.leagues.length} Ligas + ` : ''}Copa FIFA${s.leagueCup ? ' + Copa Liga' : ''}`;
+
+    $('topActions').innerHTML = `
+      <span id="cloudPill" class="cloud-pill"></span>
+      ${repsCount > 0 ? `<button class="btn-gold btn-sm" onclick="window.simAllReplays()">🔁 Replays (${repsCount})</button>` : ''}
+      <button class="btn-primary btn-sm" onclick="window.playNextCalendarDay()">📅 ${nextD ? `Jugar Día (${fmtDateShort(nextD)})` : 'Avanzar Año'}</button>
+      <button class="btn-blue btn-sm" onclick="window.finishSeason()">⏩ Fin Temp.</button>
+      <button class="btn-sm" onclick="window.jumpYears(5)">+5</button>
+      <button class="btn-sm" onclick="window.jumpYears(10)">+10</button>
+    `;
+    updateCloudPill();
+
+    const tabs = [
+      ['resumen', '🏠 Resumen'],
+      ['calendario', `📅 Calendario${s.rescheduleLog?.length ? ` <span class="badge">${s.rescheduleLog.length}</span>` : ''}`],
+      ['ligas', '📊 Ligas'],
+      ['copa_fifa', '🏆 Copa FIFA'],
+      ['copa_liga', '🏅 Copa Liga'],
+      ['sorteos', `🎱 Sala de Sorteos${drawsCount ? ` <span class="badge">${drawsCount}</span>` : ''}`],
+      ['partido', '⚽ Partido a Partido'],
+      ['jugadores', '🌟 Jugadores'],
+      ['h2h', '⚔️ Historial H2H'],
+      ['archivo', '📚 Archivo'],
+      ['comisionado', '⚖️ Comisionado'],
+      ['guardar', '💾 Guardar']
+    ];
+    $('tabsBar').innerHTML = tabs.map(([id, lbl]) => `<button class="tab-btn ${ACTIVE_TAB===id?'active':''}" onclick="window._setTab('${id}')">${lbl}</button>`).join('');
+
+    let html = '';
+    if (ACTIVE_TAB === 'resumen') html = renderResumen();
+    else if (ACTIVE_TAB === 'calendario') html = renderCalendario();
+    else if (ACTIVE_TAB === 'ligas') html = renderLigas();
+    else if (ACTIVE_TAB === 'copa_fifa') html = renderCopa(false);
+    else if (ACTIVE_TAB === 'copa_liga') html = renderCopa(true);
+    else if (ACTIVE_TAB === 'sorteos') html = renderSorteos();
+    else if (ACTIVE_TAB === 'partido') html = renderPartidoAPartido();
+    else if (ACTIVE_TAB === 'jugadores') html = renderJugadores();
+    else if (ACTIVE_TAB === 'h2h') html = renderH2H();
+    else if (ACTIVE_TAB === 'archivo') html = renderArchivo();
+    else if (ACTIVE_TAB === 'comisionado') html = renderComisionado();
+    else if (ACTIVE_TAB === 'guardar') html = renderGuardar();
+    $('mainView').innerHTML = html;
+  } catch (err) {
+    $('mainView').innerHTML = `<div class="panel panel-red"><strong>⚠️ Error al renderizar:</strong> ${esc(err.message || err)}</div>`;
+  }
+}
+window._setTab = id => { ACTIVE_TAB = id; render(); };
+
+// Arranque síncrono inmediato (cero pantalla en blanco) + restauración en la nube en segundo plano
+STATE = buildInitialState();
+startSeason(1904);
+ARCHIVE_YEAR = 1904;
+render();
+initCloudAndRestore();
+</script>
+</body>
+</html>
+```
